@@ -4,13 +4,12 @@
 use std::collections::HashSet;
 
 use price_hunter_model::PriceStoreError;
+use price_hunter_model::ProductInsert;
 use price_hunter_matching::{
     BRAND_MIN_SCORE, best_match, brand_coverage, full_name, split_size, strip_brand,
 };
-pub use price_hunter_matching::csv::{
-    brand_row_is_header_or_empty, parse_brand_row, parse_product_key, parse_product_row,
-};
 use price_hunter_model::ProviderProductRow;
+use crate::domain::ids::linked;
 use crate::ports::{BrandCatalog, ProductCatalog, ProviderCatalog};
 
 /// A canonical product proposed from an unmatched provider product.
@@ -65,9 +64,21 @@ pub fn propose_unmatched(
     Ok(proposals)
 }
 
-/// Whether a (trimmed) brand cell is the `name` header row or blank, and so
-/// should be skipped instead of imported as a brand.
-/// Re-exported from [`price_hunter_matching::csv`] (single source of truth).
+/// Inserts one proposal as a canonical product. Returns `true` when the row
+/// was created, `false` when an identical product already existed (unique
+/// index on `(brand, product_name)` — the CLI reports it as skipped).
+/// Single-product persistence rule for `-import-unmatched`; prompting and
+/// counting stay with the caller.
+pub fn insert_proposal(
+    store: &impl ProductCatalog,
+    proposal: &ProposedProduct,
+) -> Result<bool, PriceStoreError> {
+    match store.create_product(&proposal.brand, &proposal.product_name, &proposal.name)? {
+        ProductInsert::Created => Ok(true),
+        ProductInsert::AlreadyExists => Ok(false),
+    }
+}
+
 /// Builds one proposal from a single provider product, or `None` when it is
 /// already linked, splits into an empty product name, already exists in
 /// `products`, or duplicates an earlier proposal.
@@ -77,8 +88,7 @@ fn propose_one(
     existing_names: &HashSet<String>,
     seen: &mut HashSet<(String, String)>,
 ) -> Option<ProposedProduct> {
-    let linked = pp.product_id.as_deref().is_some_and(|s| !s.is_empty());
-    if linked {
+    if linked(&pp.product_id).is_some() {
         return None;
     }
     let name = pp.name.trim();
@@ -118,7 +128,7 @@ fn propose_one(
 
 #[cfg(test)]
 mod tests {
-    use super::brand_row_is_header_or_empty;
+    use price_hunter_matching::csv::brand_row_is_header_or_empty;
 
     #[test]
     fn name_header_is_skipped_case_insensitively() {

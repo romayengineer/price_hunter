@@ -7,9 +7,11 @@
 
 #![deny(missing_docs)]
 
+pub mod domain;
 pub mod ports;
 pub mod reporter;
 pub mod usecases;
 
-pub use ports::{BrandCatalog, MatchStore, PriceHistory, PriceStore, ProductCatalog};
+pub use domain::ids::{as_set, is_set, linked, trimmed};
+pub use ports::{BrandCatalog, MatchStore, PriceHistory, ProductCatalog, ProviderCatalog};
 pub use reporter::{NoopReporter, Reporter};

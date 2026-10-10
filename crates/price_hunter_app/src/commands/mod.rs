@@ -3,13 +3,13 @@
 //! stays here while the application layer stays silent.
 
 pub mod brands;
+pub mod confirm_pages;
 pub mod delete_products;
 pub mod delete_unbranded;
 pub mod export;
 pub(crate) mod export_sink;
 pub mod import;
 pub mod matching;
-pub mod pages;
 pub mod present;
 pub mod prune;
 pub mod server;

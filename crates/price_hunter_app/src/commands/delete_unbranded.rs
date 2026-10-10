@@ -1,8 +1,12 @@
 //! Unbranded provider-product cleanup command.
+//!
+//! One reason to change: which rows count as unbranded. Selection lives in
+//! [`unbranded_products`](price_hunter_usecases::usecases::brands::unbranded_products),
+//! the confirm-and-delete loop in [`super::confirm_pages`].
 
 use price_hunter_usecases::ports::ProviderCatalog;
 
-use super::pages::{chunks, confirm_delete_page, page_count};
+use super::confirm_pages::{DeleteRun, run_delete_pages};
 use crate::infra::connect;
 
 /// Lists provider products whose name contains no known brand and deletes
@@ -20,22 +24,14 @@ pub fn delete_unbranded(yes: bool) -> anyhow::Result<()> {
         println!("Nothing to delete");
         return Ok(());
     }
-    let pages = page_count(rows.len());
-    let mut deleted = 0usize;
-    for (page_index, page) in chunks(&rows).enumerate() {
-        let lines: Vec<String> = page
-            .iter()
-            .map(|row| format!("{}\t{}", row.id, row.name))
-            .collect();
-        if !confirm_delete_page(&lines, page_index, pages, yes, deleted, rows.len())? {
-            return Ok(());
-        }
-        for row in page {
-            store.delete_provider_product(&row.id)?;
-        }
-        deleted += page.len();
-        println!("Deleted {} rows (total {deleted})", page.len());
+    match run_delete_pages(
+        &rows,
+        |row| format!("{}\t{}", row.id, row.name),
+        |row| store.delete_provider_product(&row.id).map_err(|e| anyhow::anyhow!("{e}")),
+        yes,
+    )? {
+        DeleteRun::Completed(deleted) => println!("Done: deleted {deleted} provider products"),
+        DeleteRun::Aborted(_) => {}
     }
-    println!("Done: deleted {deleted} provider products");
     Ok(())
 }

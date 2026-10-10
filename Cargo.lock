@@ -1580,6 +1580,7 @@ dependencies = [
  "price_hunter_cli",
  "price_hunter_config",
  "price_hunter_detect",
+ "price_hunter_matching",
  "price_hunter_model",
  "price_hunter_plan",
  "price_hunter_scraper",
@@ -1669,9 +1670,68 @@ name = "price_hunter_pb_client"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "pocketbase-sdk",
+ "price_hunter_config",
  "price_hunter_model",
  "price_hunter_text",
  "serde",
+ "ureq",
+ "url",
+]
+
+[[package]]
+name = "price_hunter_pb_import"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "csv",
+ "pocketbase-sdk",
+ "price_hunter_config",
+ "price_hunter_matching",
+ "price_hunter_model",
+ "price_hunter_pb_client",
+ "price_hunter_pb_repo",
+ "price_hunter_text",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "price_hunter_pb_repo"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "pocketbase-sdk",
+ "price_hunter_config",
+ "price_hunter_matching",
+ "price_hunter_model",
+ "price_hunter_pb_client",
+ "price_hunter_text",
+ "price_hunter_usecases",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "ureq",
+ "url",
+]
+
+[[package]]
+name = "price_hunter_pb_scrape"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "log",
+ "pocketbase-sdk",
+ "price_hunter_config",
+ "price_hunter_matching",
+ "price_hunter_model",
+ "price_hunter_pb_client",
+ "price_hunter_pb_repo",
+ "price_hunter_text",
+ "serde",
+ "serde_json",
+ "thiserror",
  "ureq",
  "url",
 ]
@@ -1716,22 +1776,17 @@ name = "price_hunter_store"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "csv",
- "log",
- "pocketbase-sdk",
  "price_hunter_capture",
  "price_hunter_config",
  "price_hunter_matching",
  "price_hunter_model",
  "price_hunter_pb_client",
+ "price_hunter_pb_import",
+ "price_hunter_pb_repo",
+ "price_hunter_pb_scrape",
  "price_hunter_plan",
- "price_hunter_text",
  "price_hunter_usecases",
- "serde",
- "serde_json",
  "thiserror",
- "ureq",
- "url",
 ]
 
 [[package]]

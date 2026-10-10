@@ -9,6 +9,7 @@ use price_hunter_matching::full_name;
 use price_hunter_model::{
     Matrix, MatrixProvider, MatrixRow, ProductRow, ProviderProductRow, ProviderRow,
 };
+use crate::domain::ids::linked;
 use crate::ports::{PriceHistory, ProductCatalog, ProviderCatalog};
 use price_hunter_model::{iso8601, now_secs};
 
@@ -73,12 +74,7 @@ fn linked_product_sizes(
 ) -> HashSet<(&str, &str)> {
     provider_products
         .iter()
-        .filter_map(|pp| {
-            pp.product_id
-                .as_deref()
-                .filter(|s| !s.is_empty())
-                .map(|pid| (pid, pp.size.as_str()))
-        })
+        .filter_map(|pp| linked(&pp.product_id).map(|pid| (pid, pp.size.as_str())))
         .collect()
 }
 

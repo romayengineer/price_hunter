@@ -1,11 +1,15 @@
 //! Canonical product deletion command.
+//!
+//! One reason to change: which products count as stale (keep-list CSV).
+//! Stale selection lives in [`prune`](price_hunter_usecases::usecases::prune),
+//! the confirm-and-delete loop in [`super::confirm_pages`].
 
 use std::path::PathBuf;
 
 use anyhow::Context;
 use price_hunter_usecases::ports::ProductCatalog;
 
-use super::pages::{chunks, confirm_delete_page, page_count};
+use super::confirm_pages::{DeleteRun, run_delete_pages};
 use crate::infra::connect;
 
 /// Deletes canonical products. With a CSV path, only products whose
@@ -21,7 +25,17 @@ pub fn delete_products(path: Option<PathBuf>, yes: bool) -> anyhow::Result<()> {
         println!("Nothing to delete");
         return Ok(());
     }
-    delete_product_pages(&store, &stale, yes)
+    println!("{} canonical products to delete", stale.len());
+    match run_delete_pages(
+        &stale,
+        |row| format!("{}\t{} [{}]", row.id, row.name, row.brand),
+        |row| store.delete_product(&row.id).map_err(|e| anyhow::anyhow!("{e}")),
+        yes,
+    )? {
+        DeleteRun::Completed(deleted) => println!("Done: deleted {deleted} canonical products"),
+        DeleteRun::Aborted(_) => {}
+    }
+    Ok(())
 }
 
 fn stale_products(
@@ -36,44 +50,16 @@ fn stale_products(
     ))
 }
 
-fn delete_product_pages(
-    store: &price_hunter_store::Store,
-    stale: &[price_hunter_model::ProductRow],
-    yes: bool,
-) -> anyhow::Result<()> {
-    println!("{} canonical products to delete", stale.len());
-    let pages = page_count(stale.len());
-    let mut deleted = 0usize;
-    for (page_index, page) in chunks(stale).enumerate() {
-        let lines: Vec<String> = page
-            .iter()
-            .map(|row| format!("{}\t{} [{}]", row.id, row.name, row.brand))
-            .collect();
-        if !confirm_delete_page(&lines, page_index, pages, yes, deleted, stale.len())? {
-            return Ok(());
-        }
-        for row in page {
-            store
-                .delete_product(&row.id)
-                .map_err(|e| anyhow::anyhow!("{e}"))?;
-        }
-        deleted += page.len();
-        println!("Deleted {} rows (total {deleted})", page.len());
-    }
-    println!("Done: deleted {deleted} canonical products");
-    Ok(())
-}
-
 /// Reads `(brand, product_name)` keys from a `brand,product_name`
 /// CSV (header-aware via `csv::Reader`; row parsing lives in
-/// `domain::usecases::imports::parse_product_key`).
+/// `price_hunter_matching::csv::parse_product_key`).
 fn csv_product_keys(path: &std::path::Path) -> anyhow::Result<std::collections::HashSet<(String, String)>> {
     let mut reader = csv::Reader::from_path(path)
         .with_context(|| format!("could not read CSV at {}", path.display()))?;
     let mut keys = std::collections::HashSet::new();
     for result in reader.records() {
         let record = result.with_context(|| format!("could not parse CSV at {}", path.display()))?;
-        if let Some(key) = price_hunter_usecases::usecases::imports::parse_product_key(
+        if let Some(key) = price_hunter_matching::csv::parse_product_key(
             record.get(0).unwrap_or_default(),
             record.get(1).unwrap_or_default(),
         ) {

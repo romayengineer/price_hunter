@@ -7,6 +7,8 @@ use price_hunter_matching::{brand_from_name, brand_key, pp_match_key, prepare_na
 use price_hunter_matching::{PreparedProduct, PreparedProvider};
 use price_hunter_model::{BrandRow, ProductRow, ProviderProductRow};
 
+use crate::domain::ids::{linked, trimmed};
+
 /// Precomputes one comparison entry per canonical product (display-name key
 /// plus brand group; `""` = unknown brand).
 pub(crate) fn prepare_products(products: &[ProductRow]) -> Vec<PreparedProduct> {
@@ -73,18 +75,18 @@ pub(crate) fn resolve_provider_brand(
     table_keys: &HashMap<String, String>,
     brand_candidates: &[(String, String)],
 ) -> Option<String> {
-    if let Some(product_id) = pp.product_id.as_deref().filter(|s| !s.is_empty())
+    if let Some(product_id) = linked(&pp.product_id)
         && let Some(brand) = product_brand_by_id.get(product_id)
         && !brand.trim().is_empty()
     {
         return Some(brand_key(brand));
     }
-    if let Some(brand_id) = pp.brand_id.as_deref().filter(|s| !s.is_empty())
+    if let Some(brand_id) = linked(&pp.brand_id)
         && let Some(name) = brand_name_by_id.get(brand_id)
     {
         return Some(brand_key(name));
     }
-    if let Some(raw) = pp.brand_name.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+    if let Some(raw) = trimmed(pp.brand_name.as_deref()) {
         let key = brand_key(raw);
         if table_keys.contains_key(&key) {
             return Some(key);

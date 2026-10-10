@@ -1,6 +1,5 @@
-//! Typed errors from the PocketBase data layer. Services and the binary keep
-//! `anyhow::Result` and `?` converts automatically (`Error` implements
-//! `std::error::Error`, and anyhow wraps any error).
+//! Typed errors from the store facade. Sub-crate failures arrive as
+//! [`Error::Http`] with their message preserved.
 
 use thiserror::Error;
 
@@ -24,5 +23,3 @@ impl From<anyhow::Error> for Error {
         Error::Http(format!("{e:#}"))
     }
 }
-
-

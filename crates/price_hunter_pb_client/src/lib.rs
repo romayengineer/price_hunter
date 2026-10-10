@@ -7,10 +7,12 @@
 
 #![deny(missing_docs)]
 
+pub mod auth;
 pub mod client;
 pub mod errors;
 pub mod matches;
 
+pub use auth::authenticate;
 pub use client::{Page, PbClient};
 pub use errors::is_unique_violation;
 pub use matches::{ParallelMatchLoader, fetch_pp_matches};

@@ -1,0 +1,23 @@
+[package]
+name = "price_hunter_pb_scrape"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+price_hunter_config = { path = "../price_hunter_config" }
+price_hunter_pb_client = { path = "../price_hunter_pb_client" }
+price_hunter_pb_repo = { path = "../price_hunter_pb_repo" }
+price_hunter_model = { path = "../price_hunter_model" }
+price_hunter_matching = { path = "../price_hunter_matching" }
+price_hunter_text = { path = "../price_hunter_text" }
+anyhow = "1"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+ureq = "2"
+url = "2"
+pocketbase-sdk = { git = "https://github.com/sreedevk/pocketbase-sdk-rust", tag = "0.4.0" }
+
+[lints]
+workspace = true

@@ -15,6 +15,7 @@ price_hunter_detect = { path = "../price_hunter_detect" }
 price_hunter_scraper = { path = "../price_hunter_scraper" }
 price_hunter_server = { path = "../price_hunter_server" }
 price_hunter_store = { path = "../price_hunter_store" }
+price_hunter_matching = { path = "../price_hunter_matching" }
 anyhow = "1"
 csv = "1"
 log = "0.4"

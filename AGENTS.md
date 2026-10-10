@@ -13,7 +13,10 @@ reporter), `price_hunter_server` (axum `GET /matrix`), `price_hunter_cli`
 `price_hunter_plan` (URL helpers + scrape planning kernel),
 `price_hunter_usecases` (ports + use cases), `price_hunter_config` (TOML + env),
 `price_hunter_detect` (HTML → `Detection`), `price_hunter_store`
-(PocketBase adapter), `price_hunter_scraper` (`AutoScraper`
+(thin facade over the PocketBase sub-crates), `price_hunter_pb_repo`
+(port adapters + tables), `price_hunter_pb_scrape` (scrape-save pipeline),
+`price_hunter_pb_import` (CSV imports), `price_hunter_pb_client`
+(pooled transport + auth), `price_hunter_scraper` (`AutoScraper`
 strategies + drive loop), `price_hunter_browser` (Chrome launch +
 single-instance guard), `price_hunter_capture` (render + JSON file writes).
 `pocketbase/`, `.opencode/`, `captures/`, `profiles/`, `Cargo.lock` and
@@ -28,7 +31,11 @@ price_hunter/                  # monorepo + workspace root (Cargo.toml)
 ├── crates/price_hunter_app/   # orchestration (commands/, session/, prompt, reporter, server)
 ├── crates/price_hunter_cli/   # argv parsing (Command, parse, wants_yes)
 ├── crates/price_hunter_detect/ # grid detection (detect/, tests/{sites,fixtures})
-├── crates/price_hunter_store/  # PocketBase adapter (store/repo|scrape, config)
+├── crates/price_hunter_store/  # thin facade (Store delegates to pb_repo/pb_scrape/pb_import)
+├── crates/price_hunter_pb_repo/ # port adapters (catalog/, matches/, tables/, transport/)
+├── crates/price_hunter_pb_scrape/ # scrape saves (products/{lookup,save,patch,prices,images})
+├── crates/price_hunter_pb_import/ # CSV imports (brands, products)
+├── crates/price_hunter_pb_client/ # pooled transport + authenticate
 ├── crates/price_hunter_scraper/# auto-scrape (driver/{factory,run,page}, strategies/)
 ├── crates/price_hunter_browser/# Chrome launch + InstanceGuard
 ├── crates/price_hunter_capture/# capture file writes
@@ -38,7 +45,7 @@ price_hunter/                  # monorepo + workspace root (Cargo.toml)
 ├── crates/price_hunter_text/   # string helpers
 ├── crates/price_hunter_matching/ # fuzzy match
 ├── crates/price_hunter_plan/   # URL helpers + scrape planning kernel
-├── crates/price_hunter_usecases/ # ports + use cases
+├── crates/price_hunter_usecases/ # ports/{product,brand,provider,match,price} + use cases + domain/ids
 ├── pocketbase/                # migrations + scripts (JS, no SQL)
 └── price_hunter_ui@../        # Flutter app lives in the sibling dir, not in this repo
 ```
@@ -65,13 +72,16 @@ arbitrary e-commerce HTML and captures them as JSON. Uses `thirtyfour`
   re-detects the count after every step and stops after `NO_GROWTH_LIMIT`
   non-growing rounds (or exhaustion / `MAX_STEPS`). `strategy_for(url, …)`
   picks from the host registry with CLI overrides.
-- `price_hunter_store::{Store, config}` — persists detections via the Record
-  API (`pocketbase-sdk`, no SQL): `store/repo/{brands,products,providers,
-  matches,prices}` implement the domain ports, `store/scrape/*` the batch
-  saves; normalized schema (`providers`, `scrapes`, …) in `DATABASE.md` +
-  `pocketbase/migrations/`.
-- `price_hunter_app` — `commands/{import,export,prune,matching,brands}`,
-  `session/{browse,scrape}`, `prompt`, `reporter`, `server`, `run()`.
+- `price_hunter_store::Store` — thin facade persisting detections via the Record
+  API (`pocketbase-sdk`, no SQL): port reads delegate to
+  `price_hunter_pb_repo::PbRepo` (`catalog/{brands,products,providers,
+  prices}`, `matches/{query,write,link}`, `tables/*`, `transport/{paging,deletes}`),
+  batch saves to `price_hunter_pb_scrape::PbScraper`, CSV imports to
+  `price_hunter_pb_import::PbImporter`; auth happens once via
+  `price_hunter_pb_client::authenticate`. Normalized schema (`providers`,
+  `scrapes`, …) in `DATABASE.md` + `pocketbase/migrations/`.
+- `price_hunter_app` — `commands/{import,export,prune,matching,brands,confirm_pages}`,
+  `session/{browse/{lifecycle,poll,sink,detection},scrape/{lifecycle,drive},sink}`, `prompt`, `reporter`, `server`, `run()`.
 - `price_hunter_cli::{Command, parse, wants_yes}` — pure argv parsing.
 - `price_hunter` binary (`src/main.rs`) — thin composition root: tracing
   setup + `app::run(cli::parse(…), …)`.

@@ -4,7 +4,7 @@
 
 use std::fmt::{Display, Formatter};
 
-/// Errors surfaced by the [`PriceStore`](price_hunter_usecases::ports::PriceStore) port.
+/// Errors surfaced by the persistence ports in `price_hunter_usecases::ports`.
 #[derive(Debug, PartialEq, Eq)]
 pub enum PriceStoreError {
     /// A store request failed (HTTP, transport, parse or auth).

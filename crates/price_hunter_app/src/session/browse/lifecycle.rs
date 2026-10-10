@@ -8,7 +8,7 @@ use price_hunter_browser as browser;
 use price_hunter_browser::instance::InstanceGuard;
 use price_hunter_store::Store;
 
-use super::poll::{LoopState, poll_closed, refresh};
+use super::poll::{PageCache, poll_closed, refresh};
 use crate::infra::connect;
 
 /// Opens a real, user-controlled browser and polls it for captures in the
@@ -28,14 +28,10 @@ async fn run_session(driver: &WebDriver, url: Option<String>, store: Store) -> a
 
     println!("Browser is open and under your control. Close the window (or Ctrl+C) to exit.");
 
-    let mut state = LoopState {
-        last_source: None,
-        detection: None,
-        seen: std::collections::HashSet::new(),
-        store,
-    };
+    let mut cache = PageCache::new();
+    let mut seen = std::collections::HashSet::new();
     while !poll_closed(driver).await {
-        refresh(driver, &mut state).await;
+        refresh(driver, &mut cache, &mut seen, &store).await;
     }
     Ok(())
 }

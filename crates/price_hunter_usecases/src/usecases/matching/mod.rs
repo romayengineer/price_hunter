@@ -11,8 +11,11 @@ use self::backfill::CandidateBackfill;
 use self::link::finish_linking;
 use self::prepare::{prepare_products, prepare_providers};
 use crate::reporter::Reporter;
-use price_hunter_model::PriceStoreError;
+use price_hunter_model::{
+    BrandRow, PriceStoreError, ProductRow, ProviderMatchRow, ProviderProductRow,
+};
 use price_hunter_matching::{MIN_SCORE, MatchCandidate, plan_candidates};
+use price_hunter_matching::{BlockStats, PreparedProduct, PreparedProvider};
 use crate::ports::{BrandCatalog, MatchStore, ProductCatalog, ProviderCatalog};
 
 /// Outcome of one `-match-products` run.
@@ -65,16 +68,67 @@ pub fn match_products(
     store: &(impl ProductCatalog + ProviderCatalog + BrandCatalog + MatchStore),
     reporter: &mut dyn Reporter,
 ) -> Result<MatchSummary, PriceStoreError> {
-    let products = store.list_products()?;
-    let provider_products = store.list_provider_products()?;
-    let brands = store.list_brands()?;
+    let inputs = load_match_inputs(store)?;
+    let mut cached = collect_stored_candidates(store, &inputs.provider_products)?;
+    let planned = plan_match_pairs(&inputs);
+    let computed = run_backfill(
+        store,
+        &inputs,
+        &planned,
+        &mut cached,
+        reporter,
+    )?;
+    let (matched, total) = finish_linking(store, &inputs.provider_products, &cached.candidates)?;
 
-    let stored = store.list_all_matches(&provider_products)?;
-    let mut stored_pairs: HashSet<(String, String)> = stored
+    Ok(MatchSummary {
+        computed,
+        already_stored: cached.already_stored,
+        provider_products: total,
+        matched,
+        evaluated: planned.stats.scored,
+        skipped: planned
+            .stats
+            .total_pairs
+            .saturating_sub(planned.stats.scored),
+    })
+}
+
+/// Bulk-loaded rows for one `-match-products` run.
+struct MatchInputs {
+    products: Vec<ProductRow>,
+    provider_products: Vec<ProviderProductRow>,
+    brands: Vec<BrandRow>,
+}
+
+/// Loads every row the matcher needs in one place (no scoring here).
+fn load_match_inputs(
+    store: &(impl ProductCatalog + ProviderCatalog + BrandCatalog),
+) -> Result<MatchInputs, PriceStoreError> {
+    Ok(MatchInputs {
+        products: store.list_products()?,
+        provider_products: store.list_provider_products()?,
+        brands: store.list_brands()?,
+    })
+}
+
+/// Previously stored comparisons, split into skip-set + linkable candidates.
+struct StoredCandidates {
+    stored_pairs: HashSet<(String, String)>,
+    candidates: Vec<MatchCandidate>,
+    already_stored: usize,
+}
+
+/// Hydrates the skip-set and the `>= MIN_SCORE` linkable candidates.
+fn collect_stored_candidates(
+    store: &impl MatchStore,
+    provider_products: &[ProviderProductRow],
+) -> Result<StoredCandidates, PriceStoreError> {
+    let stored: Vec<ProviderMatchRow> = store.list_all_matches(provider_products)?;
+    let stored_pairs: HashSet<(String, String)> = stored
         .iter()
         .map(|r| (r.provider_product_id.clone(), r.product_id.clone()))
         .collect();
-    let mut candidates: Vec<MatchCandidate> = stored
+    let candidates: Vec<MatchCandidate> = stored
         .iter()
         .filter(|r| r.score >= MIN_SCORE)
         .map(|r| MatchCandidate {
@@ -83,31 +137,56 @@ pub fn match_products(
             score: r.score,
         })
         .collect();
+    Ok(StoredCandidates {
+        stored_pairs,
+        candidates,
+        already_stored: stored.len(),
+    })
+}
 
-    let prepared_providers = prepare_providers(&provider_products, &products, &brands);
-    let prepared_products = prepare_products(&products);
+/// Planned comparison pairs plus their prepared entries and stats.
+struct PlannedPairs {
+    prepared_providers: Vec<PreparedProvider>,
+    prepared_products: Vec<PreparedProduct>,
+    pairs: Vec<(usize, usize)>,
+    stats: BlockStats,
+}
+
+/// Prepares comparison entries and plans candidate pairs (no I/O here).
+fn plan_match_pairs(inputs: &MatchInputs) -> PlannedPairs {
+    let prepared_providers =
+        prepare_providers(&inputs.provider_products, &inputs.products, &inputs.brands);
+    let prepared_products = prepare_products(&inputs.products);
     let (pairs, stats) = plan_candidates(&prepared_providers, &prepared_products);
+    PlannedPairs {
+        prepared_providers,
+        prepared_products,
+        pairs,
+        stats,
+    }
+}
+
+/// Scores planned pairs and stores those `>= MIN_SCORE` (crash-safe:
+///
+/// each new score is written immediately).
+fn run_backfill(
+    store: &impl MatchStore,
+    inputs: &MatchInputs,
+    planned: &PlannedPairs,
+    cached: &mut StoredCandidates,
+    reporter: &mut dyn Reporter,
+) -> Result<usize, PriceStoreError> {
     let mut backfill = CandidateBackfill {
         store,
-        provider_products: &provider_products,
-        products: &products,
-        prepared_providers: &prepared_providers,
-        prepared_products: &prepared_products,
-        stored_pairs: &mut stored_pairs,
-        candidates: &mut candidates,
+        provider_products: &inputs.provider_products,
+        products: &inputs.products,
+        prepared_providers: &planned.prepared_providers,
+        prepared_products: &planned.prepared_products,
+        stored_pairs: &mut cached.stored_pairs,
+        candidates: &mut cached.candidates,
         reporter,
     };
-    let computed = backfill.run(&pairs)?;
-    let (matched, total) = finish_linking(store, &provider_products, &candidates)?;
-
-    Ok(MatchSummary {
-        computed,
-        already_stored: stored.len(),
-        provider_products: total,
-        matched,
-        evaluated: stats.scored,
-        skipped: stats.total_pairs.saturating_sub(stats.scored),
-    })
+    backfill.run(&planned.pairs)
 }
 
 /// Re-links provider products to canonical products using only the

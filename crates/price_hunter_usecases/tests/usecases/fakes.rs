@@ -1,4 +1,4 @@
-//! In-memory [`PriceStore`] fake used by the application use-case tests. It
+//! In-memory port fake used by the application use-case tests. It
 //! holds the same normalized tables the PocketBase adapter persists and records
 //! every write, so tests can assert on the outcome without any I/O.
 
@@ -15,7 +15,7 @@ use price_hunter_usecases::ports::{
     BrandCatalog, MatchStore, PriceHistory, ProductCatalog, ProviderCatalog,
 };
 
-/// In-memory [`PriceStore`] for exercising the application use cases offline.
+/// In-memory port fake for exercising the application use cases offline.
 #[derive(Default)]
 pub struct FakeStore {
     pub products: Vec<ProductRow>,

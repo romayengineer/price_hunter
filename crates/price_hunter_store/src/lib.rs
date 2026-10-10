@@ -1,11 +1,11 @@
-//! PocketBase adapter: persists detections through the Record API.
-//! One reason to change: how detections are stored in PocketBase.
-//! Config loading lives in `price_hunter_config`; callers
-//! inject a loaded [`price_hunter_config::Config`] via [`Store::connect_with`].
+//! Thin composition facade over the PocketBase sub-crates
+//! (`price_hunter_pb_repo`, `price_hunter_pb_scrape`, `price_hunter_pb_import`).
+//!
+//! One reason to change: which sub-crate backs each [`Store`] entry point.
 
 #![deny(missing_docs)]
 
 pub mod store;
 
 pub use store::Error;
-pub use store::Store;
+pub use store::{PbImporter, PbRepo, PbScraper, Store};

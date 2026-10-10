@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use price_hunter_matching::brand_coverage;
 use price_hunter_model::PriceStoreError;
 
+use crate::domain::ids::linked;
 use crate::ports::{ProductCatalog, ProviderCatalog};
 
 /// A provider product whose stored name is missing the brand of its linked
@@ -57,7 +58,7 @@ pub fn missing_brands(
     let mut affected = Vec::new();
     let mut matched = 0;
     for pp in &provider_products {
-        let Some(product_id) = pp.product_id.as_deref().filter(|s| !s.is_empty()) else {
+        let Some(product_id) = linked(&pp.product_id) else {
             continue;
         };
         matched += 1;

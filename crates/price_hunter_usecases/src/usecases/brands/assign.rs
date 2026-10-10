@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use price_hunter_matching::{BRAND_MIN_SCORE, best_match, brand_coverage};
 use price_hunter_model::{PriceStoreError, ProviderProductRow};
 
+use crate::domain::ids::{as_set, linked, trimmed};
 use crate::ports::{BrandCatalog, ProductCatalog, ProviderCatalog};
 
 /// Result of one `-match-brands` run.
@@ -88,9 +89,7 @@ pub(crate) fn assign_brand(
     brand_candidates: &[(String, String)],
 ) -> Result<(BrandSource, usize), PriceStoreError> {
     let target = resolve_brand(pp, product_brand, brand_candidates);
-    // PocketBase serializes unset relations as `""`, so an empty value
-    // counts as "not assigned" for change detection.
-    let current = pp.brand_id.as_deref().filter(|s| !s.is_empty());
+    let current = as_set(pp.brand_id.as_deref());
     let changed = usize::from(target != current);
     if changed == 1 {
         store.update_brand_link(&pp.id, target)?;
@@ -99,10 +98,7 @@ pub(crate) fn assign_brand(
 }
 
 pub(crate) fn brand_source(pp: &ProviderProductRow, target: Option<&str>) -> BrandSource {
-    match (
-        target,
-        pp.product_id.as_deref().is_some_and(|s| !s.is_empty()),
-    ) {
+    match (target, linked(&pp.product_id).is_some()) {
         (Some(_), true) => BrandSource::Product,
         (Some(_), false) => BrandSource::Fuzzy,
         (None, _) => BrandSource::None,
@@ -113,19 +109,21 @@ pub(crate) fn brand_source(pp: &ProviderProductRow, target: Option<&str>) -> Bra
 /// when `product_id` is set (authoritative), otherwise the raw
 /// `brand_name` captured during scraping (when it matches the brand table),
 /// otherwise the best fuzzy brand match against the brand table on the full
-/// name. PocketBase reports unset relations as `""`, so an empty `product_id`
-/// is treated as no link (falls through to fuzzy).
+/// name. An empty `product_id` is treated as no link (falls through to
+/// fuzzy, see [`crate::domain::ids`]).
 pub(crate) fn resolve_brand<'a>(
     pp: &ProviderProductRow,
     product_brand: &'a HashMap<&str, Option<&str>>,
     brand_candidates: &'a [(String, String)],
 ) -> Option<&'a str> {
-    if let Some(product_id) = pp.product_id.as_deref()
-        && !product_id.is_empty()
-    {
-        return product_brand.get(product_id).copied().flatten();
+    if let Some(product_id) = linked(&pp.product_id) {
+        return product_brand
+            .get(product_id)
+            .copied()
+            .flatten()
+            .filter(|brand| !brand.trim().is_empty());
     }
-    if let Some(raw) = pp.brand_name.as_deref().map(str::trim).filter(|s| !s.is_empty())
+    if let Some(raw) = trimmed(pp.brand_name.as_deref())
         && let Some((id, _, _)) = best_match(raw, brand_candidates, brand_coverage, BRAND_MIN_SCORE)
     {
         return Some(id);

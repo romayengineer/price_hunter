@@ -4,12 +4,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+price_hunter_config = { path = "../price_hunter_config" }
 price_hunter_model = { path = "../price_hunter_model" }
 price_hunter_text = { path = "../price_hunter_text" }
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 ureq = { version = "2", features = ["json"] }
 url = "2"
+pocketbase-sdk = { git = "https://github.com/sreedevk/pocketbase-sdk-rust", tag = "0.4.0" }
 
 [lints]
 workspace = true

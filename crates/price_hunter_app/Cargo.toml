@@ -1,12 +1,22 @@
 [package]
 name = "price_hunter_app"
-version = "0.1.0"
+version = "0.3.4"
 edition = "2024"
 
 [dependencies]
-price_hunter_domain = { path = "../price_hunter_domain" }
+price_hunter_browser = { path = "../price_hunter_browser" }
+price_hunter_capture = { path = "../price_hunter_capture" }
 price_hunter_cli = { path = "../price_hunter_cli" }
+price_hunter_core = { path = "../price_hunter_core" }
+price_hunter_domain = { path = "../price_hunter_domain" }
+price_hunter_scraper = { path = "../price_hunter_scraper" }
+price_hunter_store = { path = "../price_hunter_store" }
 anyhow = "1"
+axum = "0.8"
+csv = "1"
+log = "0.4"
+termios = "0.3"
+thirtyfour = "0.37"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net"] }
 
 [lints]

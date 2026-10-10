@@ -1550,14 +1550,9 @@ name = "price_hunter"
 version = "0.3.4"
 dependencies = [
  "anyhow",
- "async-trait",
- "axum",
- "chrono",
- "csv",
- "dirs",
  "env_logger",
- "log",
  "pocketbase-sdk",
+ "price_hunter_app",
  "price_hunter_browser",
  "price_hunter_capture",
  "price_hunter_cli",
@@ -1567,24 +1562,30 @@ dependencies = [
  "price_hunter_store",
  "serde",
  "serde_json",
- "termios",
  "thirtyfour",
- "thiserror",
  "tokio",
- "toml",
  "tracing",
  "tracing-subscriber",
  "ureq",
- "url",
 ]
 
 [[package]]
 name = "price_hunter_app"
-version = "0.1.0"
+version = "0.3.4"
 dependencies = [
  "anyhow",
+ "axum",
+ "csv",
+ "log",
+ "price_hunter_browser",
+ "price_hunter_capture",
  "price_hunter_cli",
+ "price_hunter_core",
  "price_hunter_domain",
+ "price_hunter_scraper",
+ "price_hunter_store",
+ "termios",
+ "thirtyfour",
  "tokio",
 ]
 

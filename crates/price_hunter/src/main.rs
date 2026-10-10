@@ -1,5 +1,3 @@
-mod cli;
-
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // Suppress noisy `thirtyfour` webdriver spans (`run_webdriver_cmd` at INFO + request/response at DEBUG).
@@ -23,6 +21,9 @@ async fn main() -> anyhow::Result<()> {
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info"))
         .try_init();
     let args: Vec<String> = std::env::args().collect();
-    let yes = cli::wants_yes(&args);
-    cli::run(cli::parse(&args), yes).await
+    price_hunter_app::run(
+        price_hunter_cli::parse(&args),
+        price_hunter_cli::wants_yes(&args),
+    )
+    .await
 }

@@ -9,7 +9,7 @@
 
 pub mod infrastructure;
 
-// Stable paths for the binary and tests.
+// Stable paths for tests.
 pub use price_hunter_core::domain::detect;
 pub use price_hunter_domain::usecases::export;
 pub use price_hunter_scraper as autoscrape;
@@ -17,6 +17,4 @@ pub use price_hunter_browser as browser;
 pub use price_hunter_capture as capture;
 pub use price_hunter_store::config;
 pub use price_hunter_browser as instance;
-pub use crate::infrastructure::matrix_server;
 pub use price_hunter_store as store;
-pub use crate::infrastructure::terminal;

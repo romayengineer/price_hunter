@@ -4,6 +4,10 @@
 //! Precedence: `POCKETBASE_*` env vars > `config.toml` > built-in defaults.
 //! On first run `Config::ensure_template()` writes a commented template so the
 //! file exists before the store tries to read it.
+//!
+//! One reason to change: where runtime settings come from.
+
+#![deny(missing_docs)]
 
 use std::path::PathBuf;
 

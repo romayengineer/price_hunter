@@ -3,14 +3,13 @@
 //! `price_hunter_cli`; the application layer stays silent — progress flows
 //! through [`reporter::StdoutReporter`] and results are printed in
 //! [`commands`]. Interactive sessions (browse polling, auto-scrape driving)
-//! live in [`session`]; the local UI server lives in [`server`].
+//! live in [`session`]; the local UI server lives in `price_hunter_server`.
 
 #![deny(missing_docs)]
 
 pub mod commands;
 pub mod prompt;
 pub mod reporter;
-pub mod server;
 pub mod session;
 
 #[cfg(test)]
@@ -18,8 +17,8 @@ mod tests;
 
 use anyhow::Context;
 use price_hunter_cli::Command;
+use price_hunter_config::Config;
 use price_hunter_store::Store;
-use price_hunter_store::config;
 
 /// Dispatches `command` and reports its result on stdout. `yes` auto-accepts
 /// any confirmation prompt the command would otherwise ask interactively.
@@ -46,7 +45,7 @@ pub async fn run(command: Command, yes: bool) -> anyhow::Result<()> {
 
 /// Connects to PocketBase, writing the config template first if needed.
 pub(crate) fn connect() -> anyhow::Result<Store> {
-    config::Config::ensure_template();
+    Config::ensure_template();
     Store::connect().context("cannot connect to PocketBase")
 }
 
@@ -61,5 +60,5 @@ fn print_version() -> anyhow::Result<()> {
 /// keeps running until interrupted.
 async fn matrix_server() -> anyhow::Result<()> {
     let store = connect()?;
-    server::serve(store).await
+    price_hunter_server::serve(store).await
 }

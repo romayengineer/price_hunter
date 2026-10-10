@@ -6,7 +6,7 @@ use price_hunter_domain::usecases::imports::{parse_brand_row, parse_product_row}
 
 use super::Store;
 use super::error::Error;
-use super::types::{
+use super::tables::{
     BRANDS_COLLECTION, BrandPayload, PRODUCTS_COLLECTION, ProductImportPayload, ProductImportRow,
     RowOutcome,
 };

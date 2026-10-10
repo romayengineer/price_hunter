@@ -1,14 +1,18 @@
 //! Serves the product × provider price matrix over HTTP for local UIs.
+//! One reason to change: how the matrix is exposed over HTTP.
+
+#![deny(missing_docs)]
+
+use std::sync::Arc;
 
 use anyhow::{Context, Result};
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
-use std::sync::Arc;
 
-use price_hunter_domain::usecases::matrix as matrix_service;
 use price_hunter_domain::model::Matrix;
+use price_hunter_domain::usecases::matrix as matrix_service;
 use price_hunter_store::Store;
 
 /// Serves the product × provider price matrix over HTTP for local UIs.

@@ -3,7 +3,7 @@ use anyhow::{Context, Result};
 use super::super::Store;
 use super::to_request;
 use price_hunter_domain::text::escape_filter;
-use super::super::types::{
+use super::super::tables::{
     PROVIDER_PRODUCT_MATCHES_COLLECTION, PROVIDER_PRODUCTS_COLLECTION, MatchListResponse,
     ProviderMatchPayload, ProductLinkPayload,
 };

@@ -6,7 +6,6 @@
 //! per site; the shared [`scrape_until_no_growth`] loop drives any strategy to
 //! completion and returns the largest product grid seen.
 
-pub mod catalog;
 pub mod driver;
 pub mod strategies;
 
@@ -15,6 +14,5 @@ pub mod strategies;
 #[allow(clippy::await_holding_lock)]
 mod tests;
 
-pub use catalog::DetectCatalog;
 pub use driver::{scrape_until_no_growth, scrape_until_no_growth_with_store, strategy_for};
 pub use strategies::{AutoScraper, InfiniteScroll, PageParam, ScrollAndClick, WindowedAutoScraper};

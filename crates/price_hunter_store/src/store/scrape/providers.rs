@@ -5,7 +5,7 @@ use price_hunter_domain::model::ProviderRow;
 
 use super::super::Store;
 use price_hunter_domain::text::escape_filter;
-use super::super::types::{
+use super::super::tables::{
     PROVIDERS_COLLECTION, ProviderPayload, SCRAPES_COLLECTION, ScrapePayload, ScrapeRow,
 };
 use super::Page;

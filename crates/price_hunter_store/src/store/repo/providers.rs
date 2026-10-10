@@ -1,6 +1,6 @@
 use super::super::Store;
 use super::to_request;
-use super::super::types::{
+use super::super::tables::{
     PROVIDER_PRODUCT_IMAGES_COLLECTION, PROVIDER_PRODUCT_MATCHES_COLLECTION,
     PROVIDER_PRODUCT_PRICES_COLLECTION, PROVIDER_PRODUCTS_COLLECTION, PROVIDERS_COLLECTION,
     BrandLinkPayload,

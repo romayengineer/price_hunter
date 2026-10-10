@@ -7,7 +7,7 @@ mod import;
 
 pub(crate) mod repo;
 mod scrape;
-pub(crate) mod types;
+pub(crate) mod tables;
 
 #[cfg(test)]
 mod tests;
@@ -33,24 +33,24 @@ impl Store {
     /// Authenticates against a running PocketBase instance.
     ///
     /// Settings come from `~/.config/price_hunter/config.toml` (see
-    /// `config::Config`) with `POCKETBASE_URL`, `POCKETBASE_SUPERUSER_EMAIL`
+    /// `price_hunter_config::Config`) with `POCKETBASE_URL`, `POCKETBASE_SUPERUSER_EMAIL`
     /// and `POCKETBASE_SUPERUSER_PASSWORD` env vars overriding the file. The
     /// password is required (file or env).
     pub fn connect() -> Result<Self, Error> {
-        let config = crate::config::Config::load()
+        let config = price_hunter_config::Config::load()
             .map_err(|e| Error::Config(format!("{e:#}")))?
             .with_env();
         Self::connect_with(&config)
     }
 
-    /// Authenticates with an explicit [`crate::config::Config`] (DIP: callers
+    /// Authenticates with an explicit [`price_hunter_config::Config`] (DIP: callers
     /// own config loading; the store only consumes it).
-    pub fn connect_with(config: &crate::config::Config) -> Result<Self, Error> {
+    pub fn connect_with(config: &price_hunter_config::Config) -> Result<Self, Error> {
         let password = config.password().map(str::to_owned).ok_or_else(|| {
             Error::Config(format!(
                 "no PocketBase password configured — set the password in {} or export \
                  POCKETBASE_SUPERUSER_PASSWORD",
-                crate::config::Config::path().display()
+                price_hunter_config::Config::path().display()
             ))
         })?;
         let base_url = config.pocketbase.url.clone();

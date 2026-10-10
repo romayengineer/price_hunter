@@ -15,7 +15,7 @@ use price_hunter_domain::scrape::{
     effective_strategy, needs_window,
 };
 
-use crate::catalog::DetectCatalog;
+use price_hunter_domain::ports::DetectCatalog;
 use crate::strategies::{
     AutoScraper, InfiniteScroll, PageParam, ScrollAndClick, WindowedAutoScraper,
 };

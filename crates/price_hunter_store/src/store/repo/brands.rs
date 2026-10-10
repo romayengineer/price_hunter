@@ -1,6 +1,6 @@
 use super::super::Store;
 use super::to_request;
-use super::super::types::BRANDS_COLLECTION;
+use super::super::tables::BRANDS_COLLECTION;
 use price_hunter_domain::error::PriceStoreError;
 use price_hunter_domain::model::BrandRow;
 use price_hunter_domain::ports::BrandCatalog;

@@ -10,7 +10,7 @@ use price_hunter_domain::usecases::persist::{
 
 use super::super::Store;
 use price_hunter_domain::text::escape_filter;
-use super::super::types::{
+use super::super::tables::{
     PROVIDER_PRODUCT_IMAGES_COLLECTION, PROVIDER_PRODUCT_PRICES_COLLECTION,
     PROVIDER_PRODUCTS_COLLECTION, ProductImagePayload, ProductImageRow, ProviderPricePayload,
     ProviderProductPayload,
@@ -204,7 +204,7 @@ impl Store {
         );
         let idem_url =
             self.records_url(PROVIDER_PRODUCT_PRICES_COLLECTION, Some(&idempotency), 1)?;
-        let existing = self.agent_get_json::<Page<super::super::types::PriceRow>>(&idem_url)?;
+        let existing = self.agent_get_json::<Page<super::super::tables::PriceRow>>(&idem_url)?;
         if let Some(row) = existing.items.into_iter().next() {
             self.agent_patch_json::<serde_json::Value>(
                 &self.record_url(PROVIDER_PRODUCT_PRICES_COLLECTION, &row.id),
@@ -221,7 +221,7 @@ impl Store {
             "-created",
             1,
         )?;
-        let last = self.agent_get_json::<Page<super::super::types::PriceRow>>(&last_url)?;
+        let last = self.agent_get_json::<Page<super::super::tables::PriceRow>>(&last_url)?;
         if matches!(
             last.items.into_iter().next(),
             Some(row) if price_unchanged(row.price, &row.currency, product.price, &currency)

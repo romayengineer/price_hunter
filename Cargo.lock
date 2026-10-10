@@ -1573,15 +1573,16 @@ name = "price_hunter_app"
 version = "0.3.4"
 dependencies = [
  "anyhow",
- "axum",
  "csv",
  "log",
  "price_hunter_browser",
  "price_hunter_capture",
  "price_hunter_cli",
+ "price_hunter_config",
  "price_hunter_detect",
  "price_hunter_domain",
  "price_hunter_scraper",
+ "price_hunter_server",
  "price_hunter_store",
  "termios",
  "thirtyfour",
@@ -1611,6 +1612,17 @@ name = "price_hunter_cli"
 version = "0.1.0"
 dependencies = [
  "price_hunter_domain",
+]
+
+[[package]]
+name = "price_hunter_config"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "dirs",
+ "log",
+ "serde",
+ "toml",
 ]
 
 [[package]]
@@ -1655,19 +1667,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "price_hunter_server"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "price_hunter_domain",
+ "price_hunter_store",
+ "tokio",
+]
+
+[[package]]
 name = "price_hunter_store"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "csv",
- "dirs",
  "log",
  "pocketbase-sdk",
+ "price_hunter_config",
  "price_hunter_domain",
  "serde",
  "serde_json",
  "thiserror",
- "toml",
  "ureq",
  "url",
 ]

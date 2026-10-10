@@ -1,0 +1,14 @@
+[package]
+name = "price_hunter_server"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+price_hunter_domain = { path = "../price_hunter_domain" }
+price_hunter_store = { path = "../price_hunter_store" }
+anyhow = "1"
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net"] }
+
+[lints]
+workspace = true

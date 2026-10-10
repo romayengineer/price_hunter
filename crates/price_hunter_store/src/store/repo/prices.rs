@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use super::super::Store;
 use super::to_request;
-use super::super::types::{PROVIDER_PRODUCT_PRICES_COLLECTION, ProviderPriceRow};
+use super::super::tables::{PROVIDER_PRODUCT_PRICES_COLLECTION, ProviderPriceRow};
 use price_hunter_domain::error::PriceStoreError;
 use price_hunter_domain::usecases::persist::fold_latest_prices;
 use price_hunter_domain::ports::PriceHistory;

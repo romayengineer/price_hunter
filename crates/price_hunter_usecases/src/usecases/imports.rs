@@ -11,7 +11,7 @@ pub use price_hunter_matching::csv::{
     brand_row_is_header_or_empty, parse_brand_row, parse_product_key, parse_product_row,
 };
 use price_hunter_model::ProviderProductRow;
-use crate::ports::PriceStore;
+use crate::ports::{BrandCatalog, ProductCatalog, ProviderCatalog};
 
 /// A canonical product proposed from an unmatched provider product.
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -34,7 +34,9 @@ pub struct ProposedProduct {
 /// remainder after stripping brand and trailing size becomes the product name.
 /// Proposals that already exist in `products` (same full name) and duplicate
 /// proposals are dropped.
-pub fn propose_unmatched(store: &impl PriceStore) -> Result<Vec<ProposedProduct>, PriceStoreError> {
+pub fn propose_unmatched(
+    store: &(impl ProductCatalog + ProviderCatalog + BrandCatalog),
+) -> Result<Vec<ProposedProduct>, PriceStoreError> {
     let provider_products = store.list_provider_products()?;
     let products = store.list_all_products()?;
     let brands = store.list_brands()?;

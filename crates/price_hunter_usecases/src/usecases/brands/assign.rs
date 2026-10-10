@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use price_hunter_matching::{BRAND_MIN_SCORE, best_match, brand_coverage};
 use price_hunter_model::{PriceStoreError, ProviderProductRow};
 
-use crate::ports::PriceStore;
+use crate::ports::{BrandCatalog, ProductCatalog, ProviderCatalog};
 
 /// Result of one `-match-brands` run.
 pub struct BrandMatchSummary {
@@ -28,7 +28,9 @@ pub struct BrandMatchSummary {
 /// fuzzy-matched against the brand table by token coverage. Unresolved
 /// products keep `brand_id = null` so they can be found and their brands
 /// added to the table.
-pub fn match_brands(store: &impl PriceStore) -> Result<BrandMatchSummary, PriceStoreError> {
+pub fn match_brands(
+    store: &(impl ProductCatalog + ProviderCatalog + BrandCatalog),
+) -> Result<BrandMatchSummary, PriceStoreError> {
     let provider_products = store.list_provider_products()?;
     let products = store.list_products()?;
     let brands = store.list_brands()?;
@@ -80,7 +82,7 @@ pub(crate) enum BrandSource {
 /// Resolves and writes the brand for one provider product, reporting the
 /// match source and whether `brand_id` changed (1 = changed).
 pub(crate) fn assign_brand(
-    store: &impl PriceStore,
+    store: &impl ProviderCatalog,
     pp: &ProviderProductRow,
     product_brand: &HashMap<&str, Option<&str>>,
     brand_candidates: &[(String, String)],

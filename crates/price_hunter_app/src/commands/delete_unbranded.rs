@@ -3,7 +3,7 @@
 use price_hunter_usecases::ports::ProviderCatalog;
 
 use super::pages::{chunks, confirm_delete_page, page_count};
-use crate::connect;
+use crate::infra::connect;
 
 /// Lists provider products whose name contains no known brand and deletes
 /// them in pages of 50, asking for confirmation before each page (`y` deletes

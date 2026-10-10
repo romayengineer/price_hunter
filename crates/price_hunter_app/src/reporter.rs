@@ -37,4 +37,8 @@ impl Reporter for StdoutReporter {
         print!("\rProgress: {pct:.2}%");
         let _ = std::io::stdout().flush();
     }
+
+    fn finish(&mut self) {
+        println!();
+    }
 }

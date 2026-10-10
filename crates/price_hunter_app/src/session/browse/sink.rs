@@ -1,11 +1,14 @@
-//! Capture sink for the browse session: writes JSON captures and persists
-//! them to the store.
+//! Capture sink for the browse session: computes the unseen delta and
+//! funnels it through the shared session sink.
+//!
+//! One reason to change: when a polled detection counts as "new". File
+//! writes, store saves and failure handling live in [`super::sink`].
 
 use price_hunter_capture as capture;
-use price_hunter_detect::detect::{Detection, Product};
-use price_hunter_store::Store;
+use price_hunter_detect::detect::Product;
 
 use super::poll::LoopState;
+use super::super::sink::{persist_capture_or_log, write_capture_or_log};
 
 pub(crate) async fn capture_if_needed(
     driver: &thirtyfour::prelude::WebDriver,
@@ -36,32 +39,22 @@ pub(crate) async fn capture_if_needed(
         path.display()
     );
     let capture_path = path.display().to_string();
-    persist_to_store(&state.store, &url, &capture_path, &delta_detection);
+    persist_capture_or_log(&state.store, &url, &capture_path, &delta_detection);
 }
 
+/// Writes the delta capture, rolling back the `seen` set on failure so the
+/// products are retried on the next poll instead of silently dropped.
 fn write_capture_with_rollback(
     state: &mut LoopState,
     delta: &[Product],
-    delta_detection: &Detection,
+    delta_detection: &price_hunter_detect::detect::Detection,
     url: &str,
 ) -> Option<std::path::PathBuf> {
-    match capture::write_capture("captures", url, delta_detection) {
-        Ok(path) => Some(path),
-        Err(e) => {
-            log::error!("Could not write capture for {url}: {e}");
-            price_hunter_capture::rollback_seen(&mut state.seen, delta);
+    match write_capture_or_log(url, delta_detection) {
+        Some(path) => Some(path),
+        None => {
+            capture::rollback_seen(&mut state.seen, delta);
             None
         }
-    }
-}
-
-fn persist_to_store(store: &Store, url: &str, capture_path: &str, detection: &Detection) {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs();
-    match store.save(url, now, capture_path, detection) {
-        Ok(()) => println!("Persisted capture to the store"),
-        Err(e) => log::error!("Could not persist capture to the store: {e}"),
     }
 }

@@ -9,14 +9,16 @@ use price_hunter_matching::full_name;
 use price_hunter_model::{
     Matrix, MatrixProvider, MatrixRow, ProductRow, ProviderProductRow, ProviderRow,
 };
-use crate::ports::PriceStore;
+use crate::ports::{PriceHistory, ProductCatalog, ProviderCatalog};
 use price_hunter_model::{iso8601, now_secs};
 
 /// Builds the product × provider price matrix: one row per product with a
 /// price at two or more distinct providers, one column per provider, and
 /// the latest scraped price in each cell. When a product maps to several
 /// listings on the same provider the lowest price wins.
-pub fn matrix(store: &impl PriceStore) -> Result<Matrix, PriceStoreError> {
+pub fn matrix(
+    store: &(impl ProductCatalog + ProviderCatalog + PriceHistory),
+) -> Result<Matrix, PriceStoreError> {
     let products = store.list_all_products()?;
     let provider_products = store.list_provider_products()?;
     let latest_prices = store.latest_price_per_provider_product()?;

@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use price_hunter_matching::brand_coverage;
 use price_hunter_model::PriceStoreError;
 
-use crate::ports::PriceStore;
+use crate::ports::{ProductCatalog, ProviderCatalog};
 
 /// A provider product whose stored name is missing the brand of its linked
 /// canonical product. The provider site renders the brand, so the extractor
@@ -40,7 +40,9 @@ pub struct MissingBrandReport {
 /// does not contain that product's brand (`brand_coverage < 1.0`, so partial
 /// brand tokens don't count as present). Names that already carry the brand
 /// (all brand tokens, case-insensitive) are not reported.
-pub fn missing_brands(store: &impl PriceStore) -> Result<MissingBrandReport, PriceStoreError> {
+pub fn missing_brands(
+    store: &(impl ProductCatalog + ProviderCatalog),
+) -> Result<MissingBrandReport, PriceStoreError> {
     let provider_products = store.list_provider_products()?;
     let products = store.list_all_products()?;
     let providers = store.list_providers()?;

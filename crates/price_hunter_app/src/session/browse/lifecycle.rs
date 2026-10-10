@@ -9,7 +9,7 @@ use price_hunter_browser::instance::InstanceGuard;
 use price_hunter_store::Store;
 
 use super::poll::{LoopState, poll_closed, refresh};
-use crate::connect;
+use crate::infra::connect;
 
 /// Opens a real, user-controlled browser and polls it for captures in the
 /// background, persisting each new grid to a JSON file and to PocketBase.

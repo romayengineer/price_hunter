@@ -3,7 +3,7 @@
 use price_hunter_matching::brand_coverage;
 use price_hunter_model::{PriceStoreError, ProviderProductRow};
 
-use crate::ports::PriceStore;
+use crate::ports::{BrandCatalog, ProductCatalog, ProviderCatalog};
 
 /// Returns every provider product whose name contains no known brand. A brand
 /// is "in" the name when all its tokens appear (case-insensitive,
@@ -12,7 +12,7 @@ use crate::ports::PriceStore;
 /// candidates for `-delete-unbranded`: after a re-scrape with brand-enriched
 /// extraction, names without any brand are stale.
 pub fn unbranded_products(
-    store: &impl PriceStore,
+    store: &(impl ProductCatalog + ProviderCatalog + BrandCatalog),
 ) -> Result<Vec<ProviderProductRow>, PriceStoreError> {
     let provider_products = store.list_provider_products()?;
     let products = store.list_all_products()?;

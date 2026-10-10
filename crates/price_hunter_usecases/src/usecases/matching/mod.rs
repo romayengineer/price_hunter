@@ -13,7 +13,7 @@ use self::prepare::{prepare_products, prepare_providers};
 use crate::reporter::Reporter;
 use price_hunter_model::PriceStoreError;
 use price_hunter_matching::{MIN_SCORE, MatchCandidate, plan_candidates};
-use crate::ports::PriceStore;
+use crate::ports::{BrandCatalog, MatchStore, ProductCatalog, ProviderCatalog};
 
 /// Outcome of one `-match-products` run.
 #[derive(Debug)]
@@ -62,7 +62,7 @@ pub struct LinkSummary {
 /// products and canonical products with an unknown brand are compared
 /// against every brand group, so no recall is lost there.
 pub fn match_products(
-    store: &impl PriceStore,
+    store: &(impl ProductCatalog + ProviderCatalog + BrandCatalog + MatchStore),
     reporter: &mut dyn Reporter,
 ) -> Result<MatchSummary, PriceStoreError> {
     let products = store.list_products()?;
@@ -115,7 +115,9 @@ pub fn match_products(
 /// A quick way to refresh links after scraping new data without waiting
 /// for the full comparison pass — an interrupted `-match-products` can no
 /// longer leave the matrix stale.
-pub fn link_matches(store: &impl PriceStore) -> Result<LinkSummary, PriceStoreError> {
+pub fn link_matches(
+    store: &(impl ProviderCatalog + MatchStore),
+) -> Result<LinkSummary, PriceStoreError> {
     let provider_products = store.list_provider_products()?;
     let candidates = store.list_above_threshold_candidates()?;
     let (matched, total) = finish_linking(store, &provider_products, &candidates)?;

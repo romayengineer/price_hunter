@@ -6,7 +6,7 @@ use anyhow::Context;
 use price_hunter_usecases::ports::ProductCatalog;
 
 use super::pages::{chunks, confirm_delete_page, page_count};
-use crate::connect;
+use crate::infra::connect;
 
 /// Deletes canonical products. With a CSV path, only products whose
 /// `(brand, product_name)` is absent from the CSV are removed;

@@ -6,12 +6,12 @@ use std::collections::HashMap;
 use price_hunter_matching::{MatchCandidate, assign_group};
 use price_hunter_model::{PriceStoreError, ProviderProductRow};
 
-use crate::ports::PriceStore;
+use crate::ports::MatchStore;
 
 /// Clears `product_id` on every provider product and re-assigns winners
 /// from `candidates`. Returns `(matched, provider_products)`.
 pub(crate) fn finish_linking(
-    store: &impl PriceStore,
+    store: &impl MatchStore,
     provider_products: &[ProviderProductRow],
     candidates: &[MatchCandidate],
 ) -> Result<(usize, usize), PriceStoreError> {
@@ -28,7 +28,7 @@ pub(crate) fn finish_linking(
 /// `provider_products.product_id` and marks the winning match row
 /// confirmed. Returns the number of provider products linked.
 pub(crate) fn link_winners(
-    store: &impl PriceStore,
+    store: &impl MatchStore,
     candidates: &[MatchCandidate],
     provider_of: &HashMap<&str, &str>,
 ) -> Result<usize, PriceStoreError> {
@@ -60,7 +60,7 @@ pub(crate) fn group_by_provider(
 
 /// Assigns and links the winners of one provider group.
 pub(crate) fn apply_group(
-    store: &impl PriceStore,
+    store: &impl MatchStore,
     group: &[MatchCandidate],
 ) -> Result<usize, PriceStoreError> {
     let mut matched = 0;

@@ -1,19 +1,22 @@
 //! Auto-scrape session: drives a listing page to completion, persisting each
 //! batch of newly detected products to a JSON file and to PocketBase as the
 //! scrape progresses.
+//!
+//! One reason to change: how the drive loop is orchestrated (navigation,
+//! strategy selection, growth callbacks). Browser lifecycle stays here;
+//! capture persistence lives in [`super::sink`].
 
 use anyhow::Context;
 use thirtyfour::prelude::*;
 
 use price_hunter_browser as browser;
 use price_hunter_browser::instance::InstanceGuard;
-use price_hunter_capture as capture;
-use price_hunter_detect::detect::{Detection, Product};
 use price_hunter_plan::AutoScrapeOptions;
 use price_hunter_scraper as autoscrape;
 use price_hunter_store::Store;
 
-use crate::connect;
+use super::sink::persist_new_products;
+use crate::infra::connect;
 
 /// Automatically scrapes a listing page to completion: drives the site-specific
 /// [`AutoScraper`](price_hunter_scraper::strategies::AutoScraper) strategy
@@ -81,53 +84,4 @@ async fn auto_scrape_with_driver(
     }
     println!("Scraped {} products from {url}", price_hunter_capture::count_of(&detection));
     Ok(price_hunter_capture::count_of(&detection))
-}
-
-/// Writes a JSON capture for only the delta products and persists them to
-/// PocketBase (delta only, `product_count = delta.len()`). A failed
-/// write/save is logged, never fatal — the scrape continues. In-memory only,
-/// so restarts re-emit all products as new.
-fn persist_new_products(store: &Store, url: &str, new_products: &[Product]) {
-    if new_products.is_empty() {
-        return;
-    }
-    log::info!("new products {}", new_products.len());
-    let detection = price_hunter_capture::build_delta_detection(new_products);
-    let Some(path) = write_capture_or_log(url, &detection) else {
-        return;
-    };
-    persist_delta_or_log(store, url, &path, new_products);
-}
-
-fn write_capture_or_log(url: &str, detection: &Detection) -> Option<std::path::PathBuf> {
-    match capture::write_capture("captures", url, detection) {
-        Ok(path) => Some(path),
-        Err(e) => {
-            log::error!("Could not write capture for {url}: {e}");
-            None
-        }
-    }
-}
-
-fn persist_delta_or_log(
-    store: &Store,
-    url: &str,
-    path: &std::path::Path,
-    new_products: &[Product],
-) {
-    let now = price_hunter_model::now_secs();
-    match store.save_incremental(
-        url,
-        now,
-        &path.display().to_string(),
-        new_products.len(),
-        new_products,
-    ) {
-        Ok(()) => println!(
-            "Persisted {} new products to {}",
-            new_products.len(),
-            path.display()
-        ),
-        Err(e) => log::error!("Could not persist capture to the store: {e}"),
-    }
 }

@@ -4,7 +4,8 @@ use price_hunter_model::ProductInsert;
 use price_hunter_usecases::ports::ProductCatalog;
 use price_hunter_usecases::usecases::imports;
 
-use crate::connect;
+use super::present::format_proposal;
+use crate::infra::connect;
 use crate::prompt::confirm_key;
 
 /// Imports `brand,product_name` rows from a CSV into the `products` table and
@@ -45,20 +46,7 @@ pub fn import_unmatched(yes: bool) -> anyhow::Result<()> {
     let mut inserted = 0usize;
     let mut skipped = 0usize;
     for (i, proposal) in proposals.iter().enumerate() {
-        println!();
-        let brand = if proposal.brand.is_empty() {
-            "?"
-        } else {
-            &proposal.brand
-        };
-        println!(
-            "{}/{}  {} | {}",
-            i + 1,
-            total,
-            brand,
-            proposal.product_name
-        );
-        println!("      from: {}", proposal.source_name);
+        println!("{}", format_proposal(i, total, proposal));
         if !confirm_key("Insert as canonical product? (y/N)", yes)? {
             skipped += 1;
             println!("      skipped");

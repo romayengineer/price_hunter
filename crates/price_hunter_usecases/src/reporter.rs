@@ -8,6 +8,10 @@ pub trait Reporter {
     /// Reports `done` out of `total` units completed. Called on the same
     /// thread as the work; implementors may redraw a progress line.
     fn progress(&mut self, _done: usize, _total: usize) {}
+
+    /// Finishes the progress line (e.g. emits the trailing newline after an
+    /// in-place redraw). Called once when the bulk operation completes.
+    fn finish(&mut self) {}
 }
 
 /// A reporter that discards every update — the default for library/test use.

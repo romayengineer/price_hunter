@@ -7,14 +7,14 @@ use price_hunter_matching::{MIN_SCORE, MatchCandidate, dice_normalized};
 use price_hunter_matching::{PreparedProduct, PreparedProvider};
 use price_hunter_model::{MatchInsert, PriceStoreError, ProductRow, ProviderProductRow};
 
-use crate::ports::PriceStore;
+use crate::ports::MatchStore;
 use crate::reporter::Reporter;
 
 /// Scores and stores candidate pairs from [`plan_candidates`](price_hunter_matching::plan_candidates),
 /// one insert at a time. Only pairs scored at or above `MIN_SCORE` are written and
 /// appended to `candidates`. Each new score is written immediately so a crash
 /// never loses progress.
-pub(crate) struct CandidateBackfill<'a, S: PriceStore> {
+pub(crate) struct CandidateBackfill<'a, S: MatchStore> {
     pub(crate) store: &'a S,
     pub(crate) provider_products: &'a [ProviderProductRow],
     pub(crate) products: &'a [ProductRow],
@@ -25,7 +25,7 @@ pub(crate) struct CandidateBackfill<'a, S: PriceStore> {
     pub(crate) reporter: &'a mut dyn Reporter,
 }
 
-impl<S: PriceStore> CandidateBackfill<'_, S> {
+impl<S: MatchStore> CandidateBackfill<'_, S> {
     /// Scores every `(provider_index, product_index)` pair and returns how
     /// many comparison rows were stored.
     pub(crate) fn run(&mut self, pairs: &[(usize, usize)]) -> Result<usize, PriceStoreError> {
@@ -42,7 +42,7 @@ impl<S: PriceStore> CandidateBackfill<'_, S> {
             self.reporter.progress(done + 1, total);
         }
         self.reporter.progress(total, total);
-        println!();
+        self.reporter.finish();
         Ok(computed)
     }
 
@@ -70,7 +70,7 @@ impl<S: PriceStore> CandidateBackfill<'_, S> {
 /// pairs are scored but not stored. Returns 1 when a new match row was
 /// created, 0 otherwise (already cached, or scored below the threshold).
 pub(crate) fn store_pair(
-    store: &impl PriceStore,
+    store: &impl MatchStore,
     provider_product_id: &str,
     product_id: &str,
     score: f64,

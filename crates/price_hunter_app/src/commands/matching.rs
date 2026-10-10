@@ -2,7 +2,8 @@
 
 use price_hunter_usecases::usecases::matching;
 
-use crate::connect;
+use super::present::{format_link_matches, format_match_products};
+use crate::infra::connect;
 use crate::reporter::StdoutReporter;
 
 /// Runs the fuzzy matcher against the `products` and `provider_products`
@@ -10,19 +11,7 @@ use crate::reporter::StdoutReporter;
 pub fn match_products() -> anyhow::Result<()> {
     let store = connect()?;
     let summary = matching::match_products(&store, &mut StdoutReporter::new())?;
-    let pct = price_hunter_usecases::reporter::progress_pct(
-        summary.matched,
-        summary.provider_products
-    ).unwrap_or(100.0);
-    println!(
-        "Stored {} new matches ({} already stored)",
-        summary.computed, summary.already_stored
-    );
-    println!(
-        "Matched {} of {} provider products {pct:.2}%",
-        summary.matched, summary.provider_products
-    );
-    println!("Done: {} provider products matched", summary.matched);
+    println!("{}", format_match_products(&summary));
     Ok(())
 }
 
@@ -31,10 +20,6 @@ pub fn match_products() -> anyhow::Result<()> {
 pub fn link_matches() -> anyhow::Result<()> {
     let store = connect()?;
     let summary = matching::link_matches(&store)?;
-    println!(
-        "Matched {} of {} provider products",
-        summary.matched, summary.provider_products
-    );
-    println!("Done: {} provider products matched", summary.matched);
+    println!("{}", format_link_matches(&summary));
     Ok(())
 }

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-price_hunter_core = { path = "../price_hunter_core" }
+price_hunter_detect = { path = "../price_hunter_detect" }
 price_hunter_domain = { path = "../price_hunter_domain" }
 anyhow = "1"
 async-trait = "0.1"

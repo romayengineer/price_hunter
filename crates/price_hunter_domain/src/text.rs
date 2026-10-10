@@ -1,6 +1,6 @@
 //! Pure string helpers shared by the detection pipeline. No HTML, no I/O:
 //! price tokenizing/parsing, price-div classification, size detection, and
-//! link hygiene. The DOM traversal in `price_hunter_core::domain::detect`
+//! link hygiene. The DOM traversal in `price_hunter_detect::detect`
 //! calls these primitives.
 
 #![allow(clippy::cognitive_complexity)]
@@ -65,7 +65,7 @@ pub fn contains_confident_price(text: &str) -> bool {
 
 /// Classifies a div's own text as [`Price`](crate::model::Price) values.
 /// Thin [`classify_text`] adapter so the DOM traversal in
-/// `price_hunter_core` stays free of price-shape mapping.
+/// `price_hunter_detect` stays free of price-shape mapping.
 pub fn classify_prices(text: &str) -> Option<Vec<crate::model::Price>> {
     classify_text(text).map(|prices| {
         prices

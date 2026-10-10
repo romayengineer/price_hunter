@@ -8,7 +8,7 @@ name = "pricehunter"
 path = "src/main.rs"
 
 [dependencies]
-price_hunter_core = { path = "../price_hunter_core" }
+price_hunter_detect = { path = "../price_hunter_detect" }
 price_hunter_domain = { path = "../price_hunter_domain" }
 price_hunter_browser = { path = "../price_hunter_browser" }
 price_hunter_capture = { path = "../price_hunter_capture" }

@@ -8,7 +8,7 @@ use thirtyfour::prelude::*;
 use price_hunter_browser as browser;
 use price_hunter_browser::instance::InstanceGuard;
 use price_hunter_capture as capture;
-use price_hunter_core::domain::detect::{Detection, Product};
+use price_hunter_detect::detect::{Detection, Product};
 use price_hunter_domain::scrape::AutoScrapeOptions;
 use price_hunter_scraper as autoscrape;
 use price_hunter_store::Store;

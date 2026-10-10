@@ -9,7 +9,7 @@ use thirtyfour::prelude::*;
 #[cfg(test)]
 use async_trait::async_trait;
 
-use price_hunter_core::domain::detect::{self, Detection};
+use price_hunter_detect::detect::{self, Detection};
 use price_hunter_domain::scrape::{
     AutoScrapeOptions, NO_GROWTH_LIMIT, NoGrowthTracker, POLL_INTERVAL, StrategyKind,
     effective_strategy, needs_window,

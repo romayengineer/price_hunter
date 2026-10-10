@@ -1556,7 +1556,7 @@ dependencies = [
  "price_hunter_browser",
  "price_hunter_capture",
  "price_hunter_cli",
- "price_hunter_core",
+ "price_hunter_detect",
  "price_hunter_domain",
  "price_hunter_scraper",
  "price_hunter_store",
@@ -1580,7 +1580,7 @@ dependencies = [
  "price_hunter_browser",
  "price_hunter_capture",
  "price_hunter_cli",
- "price_hunter_core",
+ "price_hunter_detect",
  "price_hunter_domain",
  "price_hunter_scraper",
  "price_hunter_store",
@@ -1615,7 +1615,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "price_hunter_core"
+name = "price_hunter_detect"
 version = "0.1.0"
 dependencies = [
  "askama",
@@ -1648,7 +1648,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "log",
- "price_hunter_core",
+ "price_hunter_detect",
  "price_hunter_domain",
  "serde_json",
  "thirtyfour",

@@ -4,7 +4,7 @@ use anyhow::Result;
 use async_trait::async_trait;
 use thirtyfour::prelude::*;
 
-use price_hunter_core::domain::detect;
+use price_hunter_detect::detect;
 
 use super::AutoScraper;
 

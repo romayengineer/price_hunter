@@ -10,7 +10,7 @@
 pub mod infrastructure;
 
 // Stable paths for tests.
-pub use price_hunter_core::domain::detect;
+pub use price_hunter_detect::detect;
 pub use price_hunter_domain::usecases::export;
 pub use price_hunter_scraper as autoscrape;
 pub use price_hunter_browser as browser;

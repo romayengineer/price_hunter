@@ -10,7 +10,7 @@ use thirtyfour::prelude::*;
 use price_hunter_browser as browser;
 use price_hunter_browser::instance::InstanceGuard;
 use price_hunter_capture as capture;
-use price_hunter_core::domain::detect::{self, Detection, Product};
+use price_hunter_detect::detect::{self, Detection, Product};
 use price_hunter_domain::ports::{BrandCatalog, ProductCatalog};
 use price_hunter_store::Store;
 

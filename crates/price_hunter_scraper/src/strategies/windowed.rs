@@ -7,7 +7,7 @@ use anyhow::Result;
 use async_trait::async_trait;
 use thirtyfour::prelude::*;
 
-use price_hunter_core::domain::detect;
+use price_hunter_detect::detect;
 use price_hunter_domain::net::{extract_page, set_page_url};
 use price_hunter_domain::scrape::{
     POLL_INTERVAL, should_skip_window_reload, window_disabled,

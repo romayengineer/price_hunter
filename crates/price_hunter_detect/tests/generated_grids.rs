@@ -9,7 +9,7 @@
 
 mod support;
 
-use price_hunter_core::detect::{diagnose_containers, detect_grid};
+use price_hunter_detect::detect::{diagnose_containers, detect_grid};
 use price_hunter_domain::model::Detection;
 use scraper::Html;
 use support::catalog::fixed_products;

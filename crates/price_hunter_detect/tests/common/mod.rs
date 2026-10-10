@@ -1,4 +1,4 @@
-use price_hunter_core::detect::detect_grid;
+use price_hunter_detect::detect::detect_grid;
 use price_hunter_domain::model::{Detection, Product};
 
 pub fn products_found(detection: &Detection, expected: &[Product]) {

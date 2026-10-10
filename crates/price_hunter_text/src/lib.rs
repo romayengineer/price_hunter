@@ -11,8 +11,11 @@
 pub mod links;
 pub mod prices;
 pub mod size;
+/// RFC-4180 CSV text building (no I/O).
+pub mod csv;
 
 pub use links::{escape_filter, is_placeholder_href};
+pub use csv::{escape_field, tables_to_csv};
 pub use prices::{
     ParsedPrice, classify_prices, classify_text, contains_confident_price, number_tokens,
     parse_price,

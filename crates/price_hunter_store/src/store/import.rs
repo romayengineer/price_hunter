@@ -2,7 +2,7 @@ use anyhow::{Context, Result};
 
 use price_hunter_model::BrandRow;
 use price_hunter_text::escape_filter;
-use price_hunter_usecases::usecases::imports::{parse_brand_row, parse_product_row};
+use price_hunter_matching::csv::{parse_brand_row, parse_product_row};
 
 use super::Store;
 use super::error::Error;

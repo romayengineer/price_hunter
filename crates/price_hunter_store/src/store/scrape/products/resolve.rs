@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use anyhow::Result;
 
 use price_hunter_model::{Product, ProviderProductRow, ProviderRow, iso8601, now_secs};
-use price_hunter_usecases::usecases::persist::{product_size, resolve_currency};
+use price_hunter_matching::persist::{product_size, resolve_currency};
 
 use crate::store::Store;
 use crate::store::tables::{

@@ -7,7 +7,7 @@ use thirtyfour::prelude::*;
 
 use price_hunter_detect::detect::{self, Detection};
 
-use price_hunter_usecases::ports::DetectCatalog;
+use crate::catalog::DetectCatalog;
 
 use super::state::{ScrapeState, take_window_reloaded};
 

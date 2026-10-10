@@ -13,6 +13,10 @@ pub mod candidate;
 pub mod similarity;
 /// Trailing-size splitting and brand stripping for names.
 pub mod size_parts;
+/// Pure persistence decisions for scraped products (no I/O).
+pub mod persist;
+/// CSV cell parsers for brand/product imports (no file I/O).
+pub mod csv;
 
 pub use blocking::{BlockStats, PreparedProduct, PreparedProvider, plan_candidates};
 pub use brand::{
@@ -28,6 +32,11 @@ pub use similarity::{
 };
 pub(crate) use similarity::normalize;
 pub use size_parts::{split_size, strip_brand};
+pub use persist::{
+    fold_latest_prices, missing_images, price_unchanged, product_size, resolve_currency,
+    stale_images,
+};
+pub use csv::{brand_row_is_header_or_empty, parse_brand_row, parse_product_key, parse_product_row};
 
 #[cfg(test)]
 #[allow(clippy::cognitive_complexity)]

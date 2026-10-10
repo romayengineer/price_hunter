@@ -1,7 +1,7 @@
 use anyhow::Result;
 
 use price_hunter_text::escape_filter;
-use price_hunter_usecases::usecases::persist::stale_images;
+use price_hunter_matching::persist::stale_images;
 
 use crate::store::Store;
 use crate::store::tables::{

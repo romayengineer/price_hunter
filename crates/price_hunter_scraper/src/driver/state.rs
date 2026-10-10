@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use price_hunter_detect::detect::Detection;
 use price_hunter_plan::NoGrowthTracker;
 
-use price_hunter_usecases::ports::DetectCatalog;
+use crate::catalog::DetectCatalog;
 
 /// Set by the windowing strategy after a `?page=N` reload; consumed by the
 /// detect step so the new window's grid replaces `best` instead of being

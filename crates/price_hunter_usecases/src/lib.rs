@@ -10,5 +10,5 @@ pub mod ports;
 pub mod reporter;
 pub mod usecases;
 
-pub use ports::{BrandCatalog, DetectCatalog, MatchStore, PriceHistory, PriceStore, ProductCatalog};
+pub use ports::{BrandCatalog, MatchStore, PriceHistory, PriceStore, ProductCatalog};
 pub use reporter::{NoopReporter, Reporter};

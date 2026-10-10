@@ -4,7 +4,7 @@ use super::super::Store;
 use super::to_request;
 use super::super::tables::{PROVIDER_PRODUCT_PRICES_COLLECTION, ProviderPriceRow};
 use price_hunter_model::PriceStoreError;
-use price_hunter_usecases::usecases::persist::fold_latest_prices;
+use price_hunter_matching::persist::fold_latest_prices;
 use price_hunter_usecases::ports::PriceHistory;
 
 impl PriceHistory for Store {

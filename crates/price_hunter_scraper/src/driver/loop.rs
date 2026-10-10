@@ -10,7 +10,7 @@ use thirtyfour::prelude::*;
 use price_hunter_detect::detect::Detection;
 use price_hunter_plan::{NO_GROWTH_LIMIT, NoGrowthTracker};
 
-use price_hunter_usecases::ports::DetectCatalog;
+use crate::catalog::DetectCatalog;
 
 use crate::strategies::AutoScraper;
 

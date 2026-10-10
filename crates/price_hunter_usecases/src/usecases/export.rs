@@ -1,42 +1,10 @@
 //! Pure CSV tables for spreadsheet consumption (no `csv`/`anyhow`).
-//! Builds RFC-4180 CSV text manually so `price_hunter_usecases` stays free of
-//! I/O crates. The tables here are the source of truth for ordering, folding
-//! and escaping; infrastructure writes them straight to disk.
+//! Table ordering/folding lives here; RFC-4180 encoding lives in
+//! `price_hunter_text::csv`. Infrastructure writes the text straight to disk.
 
 use price_hunter_model::{BrandRow, Matrix, ProductRow};
 use price_hunter_text::ascii_fold;
-
-/// Escapes one CSV field per RFC-4180: fields containing `,`, `"`, `\n` or
-/// `\r` are wrapped in quotes with `"` doubled.
-fn escape_field(field: &str) -> String {
-    if field.contains([',', '"', '\n', '\r']) {
-        format!("\"{}\"", field.replace('"', "\"\""))
-    } else {
-        field.to_string()
-    }
-}
-
-fn tables_to_csv(header: &[String], rows: &[Vec<String>]) -> String {
-    let mut out = String::from('\u{feff}');
-    out.push_str(
-        &header
-            .iter()
-            .map(|h| escape_field(h))
-            .collect::<Vec<_>>()
-            .join(","),
-    );
-    out.push('\n');
-    for row in rows {
-        out.push_str(
-            &row.iter()
-                .map(|c| escape_field(c))
-                .collect::<Vec<_>>()
-                .join(","),
-        );
-        out.push('\n');
-    }
-    out
-}
+use price_hunter_text::csv::tables_to_csv;
 
 /// Serializes the matrix as CSV with the same table structure as
 /// `GET /matrix`: one column per provider (header = domain), one row per
@@ -239,6 +207,7 @@ mod tests {
 
     #[test]
     fn escape_field_quotes_commas_and_quotes() {
+        use price_hunter_text::csv::escape_field;
         assert_eq!(escape_field("plain"), "plain");
         assert_eq!(escape_field("a,b"), "\"a,b\"");
         assert_eq!(escape_field("say \"hi\""), "\"say \"\"hi\"\"\"");

@@ -11,8 +11,8 @@ use crate::prompt::confirm_key;
 /// exits without opening a browser.
 pub fn import_products(path: &std::path::Path) -> anyhow::Result<()> {
     let store = connect()?;
-    let created = store.import_products_csv(path)?;
-    println!("Done: {created} products imported");
+    let (created, skipped) = store.import_products_csv(path)?;
+    println!("Done: {created} products imported, {skipped} skipped");
     Ok(())
 }
 
@@ -20,8 +20,8 @@ pub fn import_products(path: &std::path::Path) -> anyhow::Result<()> {
 /// table and exits without opening a browser.
 pub fn import_brands(path: &std::path::Path) -> anyhow::Result<()> {
     let store = connect()?;
-    let created = store.import_brands_csv(path)?;
-    println!("Done: {created} brands imported");
+    let (created, skipped) = store.import_brands_csv(path)?;
+    println!("Done: {created} brands imported, {skipped} skipped");
     Ok(())
 }
 

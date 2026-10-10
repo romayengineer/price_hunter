@@ -66,7 +66,18 @@ impl ProductCatalog for Store {
     /// that reference it (kept unlinked) and cascade-deleting its
     /// `provider_product_matches` rows.
     fn delete_product(&self, product_id: &str) -> Result<(), PriceStoreError> {
-        // 1. Null out provider_products.product_id (keep rows for re-match)
+        self.unlink_provider_products(product_id)?;
+        self.delete_match_rows(product_id)?;
+        self.agent_destroy(PRODUCTS_COLLECTION, product_id)
+            .map_err(|e| PriceStoreError::Request(format!("{e:#}")))?;
+        Ok(())
+    }
+}
+
+impl Store {
+    /// Nulls out `provider_products.product_id` for rows referencing
+    /// `product_id` (rows are kept unlinked for future re-matching).
+    fn unlink_provider_products(&self, product_id: &str) -> Result<(), PriceStoreError> {
         let filter = format!("product_id='{}'", escape_filter(product_id));
         let linked: Vec<ProviderProductRow> = self
             .list_all(PROVIDER_PRODUCTS_COLLECTION, Some(&filter), None, 100)
@@ -79,7 +90,13 @@ impl ProductCatalog for Store {
                 .map_err(|e| anyhow::anyhow!("could not unlink {pp_id}: {e}", pp_id = pp.id))
                 .map_err(to_request)?;
         }
-        // 2. Cascade-delete matches for this canonical product
+        Ok(())
+    }
+
+    /// Cascade-deletes the `provider_product_matches` rows referencing
+    /// `product_id`.
+    fn delete_match_rows(&self, product_id: &str) -> Result<(), PriceStoreError> {
+        let filter = format!("product_id='{}'", escape_filter(product_id));
         let matches: Vec<ProviderMatchRow> = self
             .list_all(PROVIDER_PRODUCT_MATCHES_COLLECTION, Some(&filter), None, 100)
             .map_err(|e| PriceStoreError::Request(format!("{e:#}")))?;
@@ -87,9 +104,6 @@ impl ProductCatalog for Store {
             self.agent_destroy(PROVIDER_PRODUCT_MATCHES_COLLECTION, &m.id)
                 .map_err(|e| PriceStoreError::Request(format!("{e:#}")))?;
         }
-        // 3. Delete the product itself
-        self.agent_destroy(PRODUCTS_COLLECTION, product_id)
-            .map_err(|e| PriceStoreError::Request(format!("{e:#}")))?;
         Ok(())
     }
 }

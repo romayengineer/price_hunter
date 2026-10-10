@@ -10,9 +10,5 @@ mod list;
 mod prices;
 mod resolve;
 
-// SRP surface: helpers have no in-crate consumer outside their defining
-// module yet, so the re-exports read as unused until callers adopt them.
-#[allow(unused_imports)]
 pub(crate) use images::ImageSyncer;
-#[allow(unused_imports)]
 pub(crate) use prices::PriceWriter;

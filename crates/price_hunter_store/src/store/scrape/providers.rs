@@ -1,13 +1,10 @@
 use anyhow::Result;
 
-use price_hunter_model::iso8601;
 use price_hunter_model::ProviderRow;
 
 use super::super::Store;
 use price_hunter_text::escape_filter;
-use super::super::tables::{
-    PROVIDERS_COLLECTION, ProviderPayload, SCRAPES_COLLECTION, ScrapePayload, ScrapeRow,
-};
+use super::super::tables::{PROVIDERS_COLLECTION, ProviderPayload};
 use super::Page;
 
 impl Store {
@@ -35,29 +32,5 @@ impl Store {
             enabled: true,
             default_currency: None,
         })
-    }
-
-    pub(super) fn create_scrape(
-        &self,
-        url: &str,
-        captured_at: u64,
-        capture_path: &str,
-        provider_id: &str,
-        product_count: usize,
-        container_class: &str,
-    ) -> Result<ScrapeRow> {
-        let row = self.agent_post_json::<ScrapeRow>(
-            &self.collection_url(SCRAPES_COLLECTION),
-            &serde_json::to_string(&ScrapePayload {
-                provider_id: provider_id.to_string(),
-                url: url.to_string(),
-                scraped_at: iso8601(captured_at),
-                status: "success".to_string(),
-                capture_path: capture_path.to_string(),
-                product_count,
-                container_class: container_class.to_string(),
-            })?,
-        )?;
-        Ok(ScrapeRow { id: row.id })
     }
 }

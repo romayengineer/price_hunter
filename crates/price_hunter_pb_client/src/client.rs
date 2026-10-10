@@ -137,14 +137,16 @@ impl PbClient {
             .map_err(|e| anyhow::anyhow!("POST {url}: bad JSON: {e}"))
     }
 
-    /// Pooled POST returning the raw response status/body outcome so callers
-    /// can distinguish unique-violation 400s from other failures.
-    pub fn post_raw(&self, url: &str, body: &str) -> Result<ureq::Response, ureq::Error> {
+    /// Pooled POST returning the raw response outcome so callers can
+    /// distinguish unique-violation 400s from other failures. The error is
+    /// boxed (`ureq::Error` is 272 bytes).
+    pub fn post_raw(&self, url: &str, body: &str) -> Result<ureq::Response, Box<ureq::Error>> {
         self.agent
             .post(url)
             .set("Authorization", &self.token)
             .set("Content-Type", "application/json")
             .send_string(body)
+            .map_err(Box::new)
     }
 
     /// Pooled PATCH that deserializes the JSON response.

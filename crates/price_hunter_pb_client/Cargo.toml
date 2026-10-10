@@ -8,7 +8,7 @@ price_hunter_model = { path = "../price_hunter_model" }
 price_hunter_text = { path = "../price_hunter_text" }
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
-ureq = "2"
+ureq = { version = "2", features = ["json"] }
 url = "2"
 
 [lints]

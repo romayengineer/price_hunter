@@ -54,18 +54,20 @@ impl Store {
                 }
                 Ok(MatchInsert::Created)
             }
-            Err(ureq::Error::Status(status, response)) => {
-                let detail = response.into_string().unwrap_or_default();
-                if status == 400 && is_unique_violation(&detail) {
-                    return Ok(MatchInsert::AlreadyExists);
+            Err(e) => match *e {
+                ureq::Error::Status(status, response) => {
+                    let detail = response.into_string().unwrap_or_default();
+                    if status == 400 && is_unique_violation(&detail) {
+                        return Ok(MatchInsert::AlreadyExists);
+                    }
+                    Err(PriceStoreError::Request(format!(
+                        "could not write match: HTTP {status} body: {detail} (pair {provider_product_id} x {product_id})",
+                    )))
                 }
-                Err(PriceStoreError::Request(format!(
-                    "could not write match: HTTP {status} body: {detail} (pair {provider_product_id} x {product_id})",
-                )))
-            }
-            Err(e) => Err(PriceStoreError::Request(format!(
-                "could not write match: {e}"
-            ))),
+                e => Err(PriceStoreError::Request(format!(
+                    "could not write match: {e}"
+                ))),
+            },
         }
     }
 

@@ -43,8 +43,10 @@ impl<'a> ImageSyncer<'a> {
         for (position, url) in images.iter().enumerate() {
             self.upsert_image(provider_product_id, position, url, &existing.items)?;
         }
-        let stale = stale_images(&existing_urls, images);
-        self.remove_stale_images(&existing.items, &stale)?;
+        self.remove_stale_images(
+            &existing.items,
+            &stale_images(&existing_urls, images),
+        )?;
         Ok(())
     }
 
@@ -79,28 +81,20 @@ impl<'a> ImageSyncer<'a> {
         Ok(())
     }
 
+    /// Deletes the precomputed `stale` rows (existing URLs absent from the
+    /// freshly scraped `images`). Takes the diff as input so the
+    /// set-difference is computed exactly once per sync.
     fn remove_stale_images(
         &self,
         existing: &[ProductImageRow],
-        images: &[String],
+        stale: &[String],
     ) -> Result<()> {
         let store = self.store;
-        let existing_urls: Vec<String> =
-            existing.iter().map(|row| row.url.clone()).collect();
-        let stale = stale_images(&existing_urls, images);
         for row in existing {
             if stale.contains(&row.url) {
                 store.agent_delete(&store.record_url(PROVIDER_PRODUCT_IMAGES_COLLECTION, &row.id))?;
             }
         }
         Ok(())
-    }
-}
-
-impl Store {
-    /// Upserts the product images keyed by url and removes rows that are no
-    /// longer present. Position 0 is marked as the primary image. Pooled.
-    pub(super) fn sync_images(&self, provider_product_id: &str, images: &[String]) -> Result<()> {
-        ImageSyncer::new(self).sync_images(provider_product_id, images)
     }
 }

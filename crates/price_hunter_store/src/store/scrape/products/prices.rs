@@ -15,6 +15,9 @@ use super::super::Page;
 /// only when the price changed (with per-scrape idempotency).
 ///
 /// One reason to change: the "only when changed" / idempotency policy.
+///
+/// Callers use [`PriceWriter`] directly (no `Store` pass-through shim) so the
+/// policy owner is explicit at each call site.
 pub(crate) struct PriceWriter<'a> {
     store: &'a Store,
 }
@@ -90,29 +93,5 @@ impl<'a> PriceWriter<'a> {
             &serde_json::to_string(&payload)?,
         )?;
         Ok(())
-    }
-}
-
-impl Store {
-    /// Inserts a price row only when it differs from the last recorded price
-    /// for this provider product. The first observation is always recorded.
-    /// A row is written when `price` or `currency` changed. For a brand-new
-    /// provider product (`is_new`) the price is written directly — there can be
-    /// no prior observation.
-    pub(super) fn create_price(
-        &self,
-        provider_product_id: &str,
-        scrape_id: &str,
-        currency: String,
-        product: &Product,
-        is_new: bool,
-    ) -> Result<()> {
-        PriceWriter::new(self).create_price(
-            provider_product_id,
-            scrape_id,
-            currency,
-            product,
-            is_new,
-        )
     }
 }

@@ -10,6 +10,8 @@ use crate::store::tables::{
     PROVIDER_PRODUCTS_COLLECTION, ProviderProductPayload,
 };
 
+use super::{ImageSyncer, PriceWriter};
+
 impl Store {
     /// Persists every product in `products` for `provider`: resolves each
     /// `provider_products` row (reusing existing ones, creating new ones),
@@ -106,8 +108,8 @@ impl Store {
             product.currency.as_deref(),
             provider.default_currency.as_deref(),
         );
-        self.create_price(&provider_product_id, scrape_id, currency, product, is_new)?;
-        self.sync_images(&provider_product_id, &product.images)?;
+        PriceWriter::new(self).create_price(&provider_product_id, scrape_id, currency, product, is_new)?;
+        ImageSyncer::new(self).sync_images(&provider_product_id, &product.images)?;
         Ok(())
     }
 

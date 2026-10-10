@@ -10,6 +10,7 @@ use price_hunter_plan::host_of;
 mod http;
 mod products;
 mod providers;
+mod scrapes;
 
 /// Generic page shape for a pooled list request.
 #[derive(serde::Deserialize)]

@@ -2,8 +2,8 @@ use ego_tree::NodeId;
 use scraper::Html;
 use scraper::node::Node;
 
-use price_hunter_domain::text::{self as domain_text, collapse_whitespace, find_size_in_text};
-use price_hunter_domain::text::size_from_url;
+use price_hunter_text::{self as domain_text, collapse_whitespace, find_size_in_text};
+use price_hunter_text::size_from_url;
 
 /// Lifts the product size out of a VTEX-style SKU selector inside the card.
 /// Prefers the option marked `--selected`, falling back to the first one that

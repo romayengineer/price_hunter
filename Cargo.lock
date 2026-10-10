@@ -1556,7 +1556,7 @@ dependencies = [
  "price_hunter_browser",
  "price_hunter_cli",
  "price_hunter_detect",
- "price_hunter_domain",
+ "price_hunter_plan",
  "price_hunter_scraper",
  "price_hunter_store",
  "serde",
@@ -1580,10 +1580,12 @@ dependencies = [
  "price_hunter_cli",
  "price_hunter_config",
  "price_hunter_detect",
- "price_hunter_domain",
+ "price_hunter_model",
+ "price_hunter_plan",
  "price_hunter_scraper",
  "price_hunter_server",
  "price_hunter_store",
+ "price_hunter_usecases",
  "termios",
  "thirtyfour",
  "tokio",
@@ -1603,7 +1605,9 @@ dependencies = [
 name = "price_hunter_capture"
 version = "0.1.0"
 dependencies = [
- "price_hunter_domain",
+ "price_hunter_model",
+ "price_hunter_plan",
+ "serde",
  "serde_json",
 ]
 
@@ -1611,7 +1615,7 @@ dependencies = [
 name = "price_hunter_cli"
 version = "0.1.0"
 dependencies = [
- "price_hunter_domain",
+ "price_hunter_plan",
 ]
 
 [[package]]
@@ -1631,7 +1635,9 @@ version = "0.1.0"
 dependencies = [
  "askama",
  "ego-tree",
- "price_hunter_domain",
+ "price_hunter_matching",
+ "price_hunter_model",
+ "price_hunter_text",
  "proptest",
  "rand 0.8.7",
  "rand_chacha 0.3.1",
@@ -1642,13 +1648,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "price_hunter_domain"
+name = "price_hunter_matching"
+version = "0.1.0"
+dependencies = [
+ "price_hunter_model",
+ "price_hunter_text",
+ "strsim",
+]
+
+[[package]]
+name = "price_hunter_model"
 version = "0.1.0"
 dependencies = [
  "chrono",
  "serde",
- "serde_json",
- "strsim",
+]
+
+[[package]]
+name = "price_hunter_plan"
+version = "0.1.0"
+dependencies = [
  "url",
 ]
 
@@ -1659,8 +1678,10 @@ dependencies = [
  "anyhow",
  "async-trait",
  "log",
+ "price_hunter_capture",
  "price_hunter_detect",
- "price_hunter_domain",
+ "price_hunter_plan",
+ "price_hunter_usecases",
  "serde_json",
  "thirtyfour",
  "tokio",
@@ -1672,8 +1693,9 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
- "price_hunter_domain",
+ "price_hunter_model",
  "price_hunter_store",
+ "price_hunter_usecases",
  "tokio",
 ]
 
@@ -1685,13 +1707,34 @@ dependencies = [
  "csv",
  "log",
  "pocketbase-sdk",
+ "price_hunter_capture",
  "price_hunter_config",
- "price_hunter_domain",
+ "price_hunter_matching",
+ "price_hunter_model",
+ "price_hunter_plan",
+ "price_hunter_text",
+ "price_hunter_usecases",
  "serde",
  "serde_json",
  "thiserror",
  "ureq",
  "url",
+]
+
+[[package]]
+name = "price_hunter_text"
+version = "0.1.0"
+dependencies = [
+ "price_hunter_model",
+]
+
+[[package]]
+name = "price_hunter_usecases"
+version = "0.1.0"
+dependencies = [
+ "price_hunter_matching",
+ "price_hunter_model",
+ "price_hunter_text",
 ]
 
 [[package]]

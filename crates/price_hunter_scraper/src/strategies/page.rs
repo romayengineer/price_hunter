@@ -32,7 +32,7 @@ impl PageParam {
 impl AutoScraper for PageParam {
     async fn next(&mut self, driver: &WebDriver) -> Result<bool> {
         self.page += 1;
-        let url = price_hunter_domain::net::page_url(&self.base_url, &self.param, self.page);
+        let url = price_hunter_plan::page_url(&self.base_url, &self.param, self.page);
         log::info!("page strategy: navigating to page {} ({url})", self.page);
         driver.goto(&url).await?;
         let source = driver.source().await?;

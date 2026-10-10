@@ -1,5 +1,5 @@
 use price_hunter_detect::detect::detect_grid;
-use price_hunter_domain::model::{Detection, Product};
+use price_hunter_model::{Detection, Product};
 
 pub fn products_found(detection: &Detection, expected: &[Product]) {
     for product in expected {

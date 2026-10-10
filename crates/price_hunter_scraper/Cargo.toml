@@ -5,7 +5,9 @@ edition = "2024"
 
 [dependencies]
 price_hunter_detect = { path = "../price_hunter_detect" }
-price_hunter_domain = { path = "../price_hunter_domain" }
+price_hunter_usecases = { path = "../price_hunter_usecases" }
+price_hunter_plan = { path = "../price_hunter_plan" }
+price_hunter_capture = { path = "../price_hunter_capture" }
 anyhow = "1"
 async-trait = "0.1"
 log = "0.4"

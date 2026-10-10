@@ -1,6 +1,6 @@
 //! Brand commands: assignment and missing-brand reporting.
 
-use price_hunter_domain::usecases::brands;
+use price_hunter_usecases::usecases::brands;
 
 use crate::connect;
 

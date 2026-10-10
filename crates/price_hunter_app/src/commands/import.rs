@@ -1,8 +1,8 @@
 //! Import commands: canonical products, brands, and unmatched proposals.
 
-use price_hunter_domain::model::ProductInsert;
-use price_hunter_domain::ports::ProductCatalog;
-use price_hunter_domain::usecases::imports;
+use price_hunter_model::ProductInsert;
+use price_hunter_usecases::ports::ProductCatalog;
+use price_hunter_usecases::usecases::imports;
 
 use crate::connect;
 use crate::prompt::confirm_key;

@@ -4,15 +4,18 @@
 This dir is the Cargo workspace root (`Cargo.toml` virtual manifest,
 `members = ["crates/*"]`). Rust crates live under `crates/`, one per
 single responsibility (dependencies point inward: `app` → feature crates →
-`domain`):
+`usecases` → `matching`/`text` → `model`):
 `price_hunter` (thin binary: `src/main.rs` + `tests/{live,diagnostics}` only),
 `price_hunter_app` (command dispatch, browse/scrape sessions, prompt,
-reporter, matrix server), `price_hunter_cli` (argv → `Command`),
-`price_hunter_domain` (pure types, ports, matching/text helpers, use cases),
+reporter), `price_hunter_server` (axum `GET /matrix`), `price_hunter_cli`
+(argv → `Command`), `price_hunter_model` (records, `PriceStoreError`, time),
+`price_hunter_text` (string helpers), `price_hunter_matching` (fuzzy match),
+`price_hunter_plan` (URL helpers + scrape planning kernel),
+`price_hunter_usecases` (ports + use cases), `price_hunter_config` (TOML + env),
 `price_hunter_detect` (HTML → `Detection`), `price_hunter_store`
-(PocketBase adapter + config), `price_hunter_scraper` (`AutoScraper`
+(PocketBase adapter), `price_hunter_scraper` (`AutoScraper`
 strategies + drive loop), `price_hunter_browser` (Chrome launch +
-single-instance guard), `price_hunter_capture` (JSON file writes).
+single-instance guard), `price_hunter_capture` (render + JSON file writes).
 `pocketbase/`, `.opencode/`, `captures/`, `profiles/`, `Cargo.lock` and
 `target/` stay at the root. Run workspace-wide commands from here
 (`cargo test --workspace`, `cargo clippy --workspace --all-targets`);
@@ -24,12 +27,18 @@ price_hunter/                  # monorepo + workspace root (Cargo.toml)
 ├── crates/price_hunter/       # thin binary (src/main.rs, tests/{live,diagnostics})
 ├── crates/price_hunter_app/   # orchestration (commands/, session/, prompt, reporter, server)
 ├── crates/price_hunter_cli/   # argv parsing (Command, parse, wants_yes)
-├── crates/price_hunter_domain/ # pure library (model, ports, matching/, text/, usecases/)
 ├── crates/price_hunter_detect/ # grid detection (detect/, tests/{sites,fixtures})
 ├── crates/price_hunter_store/  # PocketBase adapter (store/repo|scrape, config)
 ├── crates/price_hunter_scraper/# auto-scrape (driver, strategies/, catalog)
 ├── crates/price_hunter_browser/# Chrome launch + InstanceGuard
 ├── crates/price_hunter_capture/# capture file writes
+├── crates/price_hunter_config/ # TOML + env config
+├── crates/price_hunter_server/ # axum GET /matrix
+├── crates/price_hunter_model/  # records, PriceStoreError, time
+├── crates/price_hunter_text/   # string helpers
+├── crates/price_hunter_matching/ # fuzzy match
+├── crates/price_hunter_plan/   # URL helpers + scrape planning kernel
+├── crates/price_hunter_usecases/ # ports + use cases
 ├── pocketbase/                # migrations + scripts (JS, no SQL)
 └── price_hunter_ui@../        # Flutter app lives in the sibling dir, not in this repo
 ```
@@ -48,7 +57,7 @@ arbitrary e-commerce HTML and captures them as JSON. Uses `thirtyfour`
   `InstanceGuard` is the single-instance PID lock at
   `~/.config/price_hunter/price_hunter.pid` (honors `$XDG_CONFIG_HOME`).
 - `price_hunter_capture::write_capture` — writes JSON captures under
-  `captures/<host>/` (rendering in `domain::capture`).
+  `captures/<host>/` (rendering in `price_hunter_capture`).
 - `price_hunter_scraper` — automatic site scraping (`driver` loop +
   `strategies/{scroll_click,infinite,page,windowed}`, `catalog::DetectCatalog`
   port so the loop stays independent of the store). The `AutoScraper` trait
@@ -71,7 +80,7 @@ arbitrary e-commerce HTML and captures them as JSON. Uses `thirtyfour`
   run the scraper.
 - `crates/price_hunter/tests/` — live browser tests (`#[ignore]`) and
   diagnostic tools; `crates/price_hunter_detect/tests/` — offline fixture-based
-  integration tests (`sites/` + `fixtures/`); `crates/price_hunter_domain/tests/`
+  integration tests (`sites/` + `fixtures/`); `crates/price_hunter_usecases/tests/`
   — offline use-case tests (`usecases/`) through an in-memory port fake.
 
 ## Architecture intent
@@ -124,16 +133,16 @@ Supporting heuristics worth knowing:
   `density`, and a `selected` flag. Use it when the wrong container is picked.
 
 Public API (per owning crate): `price_hunter_browser::{launch, profile_dir}`,
-`price_hunter_capture::write_capture`, `price_hunter_store::{config::Config, Store}`,
+`price_hunter_capture::write_capture`, `price_hunter_config::Config`, `price_hunter_store::Store`,
 `price_hunter_detect::detect::{detect_grid, diagnose_containers}`,
-`price_hunter_domain::model::{Price, Product, Container, Detection, ContainerCandidate}`.
+`price_hunter_model::{Price, Product, Container, Detection, ContainerCandidate}`.
 `Store` is a sync client (`Store::connect()` then `save(url,
 captured_at, capture_path, &Detection)`) that talks to PocketBase over its Record
 API. The connection is **required**: `main` fails fast (`exit 1`, before opening
 Chrome) if PocketBase is unreachable or no password is configured — there is no
 JSON-only fallback.
 
-## Configuration (`price_hunter_store::config`)
+## Configuration (`price_hunter_config`)
 Runtime settings live in a TOML file in the XDG config dir:
 `$XDG_CONFIG_HOME/price_hunter/config.toml` (default
 `~/.config/price_hunter/config.toml`).
@@ -241,7 +250,7 @@ password = "change-me"          # required; first run writes a commented templat
   writes it to `provider_products.brand_id` (only when it changes). A provider
   product linked to a canonical product takes that product's `brand`; the rest
   are fuzzy-matched against the `brand` table by token coverage
-  (`matching::brand_coverage`, all brand tokens must appear — Sørensen-Dice
+  (`price_hunter_matching::brand_coverage`, all brand tokens must appear — Sørensen-Dice
   scores too low when a brand is a small slice of a long name). Unresolved
   products keep `brand_id` empty so `brand_id=null` finds them. Note:
   PocketBase serializes unset relations as `""`, not `null`, so `Some("")` is
@@ -335,10 +344,10 @@ password = "change-me"          # required; first run writes a commented templat
   Always run `cargo test --workspace` AND
   `cargo clippy --workspace --all-targets` after changing code.
 - Integration tests are split by crate:
-  - `crates/price_hunter_domain/tests/usecases/` — offline use-case tests that drive `usecases`
+  - `crates/price_hunter_usecases/tests/usecases/` — offline use-case tests that drive `price_hunter_usecases`
     (`matching`, `brands`, `matrix`) through an in-memory port fake
     (`tests/usecases/fakes.rs`) instead of PocketBase; aggregated by
-    `tests/usecases.rs`, run with `cargo test -p price_hunter_domain --test usecases`.
+    `tests/usecases.rs`, run with `cargo test -p price_hunter_usecases --test usecases`.
   - `crates/price_hunter_detect/tests/sites/<site>.rs` — offline fixture tests (aggregated by `tests/sites.rs`);
     run all with `cargo test -p price_hunter_detect` or one site with
     `cargo test -p price_hunter_detect --test sites <site>`.

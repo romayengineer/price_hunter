@@ -3,8 +3,8 @@
 use std::path::PathBuf;
 
 use anyhow::Context;
-use price_hunter_domain::ports::{BrandCatalog, ProductCatalog};
-use price_hunter_domain::usecases::{export, matrix};
+use price_hunter_usecases::ports::{BrandCatalog, ProductCatalog};
+use price_hunter_usecases::usecases::{export, matrix};
 
 use crate::connect;
 

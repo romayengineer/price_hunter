@@ -1,8 +1,8 @@
 use ego_tree::NodeId;
 use scraper::Html;
 
-use price_hunter_domain::matching::enrich_brand_with_opt;
-use price_hunter_domain::model::{Price, Product};
+use price_hunter_matching::enrich_brand_with_opt;
+use price_hunter_model::{Price, Product};
 
 mod brand;
 mod cards;

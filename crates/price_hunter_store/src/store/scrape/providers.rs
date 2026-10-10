@@ -1,10 +1,10 @@
 use anyhow::Result;
 
-use price_hunter_domain::time::iso8601;
-use price_hunter_domain::model::ProviderRow;
+use price_hunter_model::iso8601;
+use price_hunter_model::ProviderRow;
 
 use super::super::Store;
-use price_hunter_domain::text::escape_filter;
+use price_hunter_text::escape_filter;
 use super::super::tables::{
     PROVIDERS_COLLECTION, ProviderPayload, SCRAPES_COLLECTION, ScrapePayload, ScrapeRow,
 };

@@ -4,7 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-price_hunter_domain = { path = "../price_hunter_domain" }
+price_hunter_matching = { path = "../price_hunter_matching" }
+price_hunter_model = { path = "../price_hunter_model" }
+price_hunter_text = { path = "../price_hunter_text" }
 scraper = "0.27"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

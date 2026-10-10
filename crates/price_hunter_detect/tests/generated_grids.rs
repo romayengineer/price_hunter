@@ -10,7 +10,7 @@
 mod support;
 
 use price_hunter_detect::detect::{diagnose_containers, detect_grid};
-use price_hunter_domain::model::Detection;
+use price_hunter_model::Detection;
 use scraper::Html;
 use support::catalog::fixed_products;
 use support::renderer::{render_template_by_idx, template_name};
@@ -72,7 +72,7 @@ macro_rules! gen_test {
 fn dump_and_panic(
     idx: usize,
     html: &str,
-    diag: &[price_hunter_domain::model::ContainerCandidate],
+    diag: &[price_hunter_model::ContainerCandidate],
     msg: &str,
 ) -> ! {
     let dir = "target/tmp";
@@ -152,7 +152,7 @@ gen_test!(generated_variant_49, 49);
 fn assert_all_products_found(
     idx: usize,
     det: &Detection,
-    products: &[price_hunter_domain::model::Product],
+    products: &[price_hunter_model::Product],
 ) {
     for exp in products {
         assert!(
@@ -167,7 +167,7 @@ fn assert_all_products_found(
 
 fn assert_template_roundtrip(
     idx: usize,
-    products: &[price_hunter_domain::model::Product],
+    products: &[price_hunter_model::Product],
 ) {
     let html = render_template_by_idx(idx, products);
     // parse check

@@ -1,0 +1,10 @@
+[package]
+name = "price_hunter_text"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+price_hunter_model = { path = "../price_hunter_model" }
+
+[lints]
+workspace = true

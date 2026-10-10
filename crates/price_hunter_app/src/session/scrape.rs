@@ -9,7 +9,7 @@ use price_hunter_browser as browser;
 use price_hunter_browser::instance::InstanceGuard;
 use price_hunter_capture as capture;
 use price_hunter_detect::detect::{Detection, Product};
-use price_hunter_domain::scrape::AutoScrapeOptions;
+use price_hunter_plan::AutoScrapeOptions;
 use price_hunter_scraper as autoscrape;
 use price_hunter_store::Store;
 
@@ -51,18 +51,18 @@ async fn auto_scrape_with_driver(
     let mut strategy = autoscrape::strategy_for(url, options);
     println!(
         "Auto-scraping {url} with {} strategy",
-        price_hunter_domain::scrape::strategy_kind_name(price_hunter_domain::scrape::effective_strategy(url, options))
+        price_hunter_plan::strategy_kind_name(price_hunter_plan::effective_strategy(url, options))
     );
 
     let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
     let detection = autoscrape::scrape_until_no_growth_with_store(
         driver,
         strategy.as_mut(),
-        price_hunter_domain::scrape::SETTLE,
-        price_hunter_domain::scrape::MAX_STEPS,
+        price_hunter_plan::SETTLE,
+        price_hunter_plan::MAX_STEPS,
         Some(store),
         |detection| {
-            let new_products = price_hunter_domain::model::product_delta(&detection.products, &mut seen);
+            let new_products = price_hunter_model::product_delta(&detection.products, &mut seen);
             if new_products.is_empty() {
                 return;
             }
@@ -74,13 +74,13 @@ async fn auto_scrape_with_driver(
     // Persist any products seen in the final detection that weren't saved by a
     // growth callback (e.g. strategy exhaustion before a growth).
     if let Some(detection) = &detection {
-        let new_products = price_hunter_domain::model::product_delta(&detection.products, &mut seen);
+        let new_products = price_hunter_model::product_delta(&detection.products, &mut seen);
         if !new_products.is_empty() {
             persist_new_products(store, url, &new_products);
         }
     }
-    println!("Scraped {} products from {url}", price_hunter_domain::capture::count_of(&detection));
-    Ok(price_hunter_domain::capture::count_of(&detection))
+    println!("Scraped {} products from {url}", price_hunter_capture::count_of(&detection));
+    Ok(price_hunter_capture::count_of(&detection))
 }
 
 /// Writes a JSON capture for only the delta products and persists them to
@@ -92,7 +92,7 @@ fn persist_new_products(store: &Store, url: &str, new_products: &[Product]) {
         return;
     }
     log::info!("new products {}", new_products.len());
-    let detection = price_hunter_domain::capture::build_delta_detection(new_products);
+    let detection = price_hunter_capture::build_delta_detection(new_products);
     let Some(path) = write_capture_or_log(url, &detection) else {
         return;
     };
@@ -115,7 +115,7 @@ fn persist_delta_or_log(
     path: &std::path::Path,
     new_products: &[Product],
 ) {
-    let now = price_hunter_domain::time::now_secs();
+    let now = price_hunter_model::now_secs();
     match store.save_incremental(
         url,
         now,

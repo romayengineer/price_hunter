@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use price_hunter_domain::scrape::AutoScrapeOptions;
+use price_hunter_plan::AutoScrapeOptions;
 
 /// Every entry point of the binary.
 #[derive(Debug, PartialEq)]

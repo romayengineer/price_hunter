@@ -2,7 +2,7 @@
 //! silent — progress flows through [`Reporter`] and results are printed by the
 //! [`crate::commands`] that own user-facing output.
 
-use price_hunter_domain::reporter::Reporter;
+use price_hunter_usecases::reporter::Reporter;
 
 /// Redraws a `Progress: X.XX%` line in place (carriage return) without
 /// spamming the terminal — only rewrites when the rounded percentage changes.
@@ -25,11 +25,11 @@ impl Default for StdoutReporter {
 
 impl Reporter for StdoutReporter {
     fn progress(&mut self, done: usize, total: usize) {
-        let Some(pct) = price_hunter_domain::reporter::progress_pct(done, total) else {
+        let Some(pct) = price_hunter_usecases::reporter::progress_pct(done, total) else {
             println!();
             return;
         };
-        if !price_hunter_domain::reporter::should_emit_progress(self.last_pct, pct) {
+        if !price_hunter_usecases::reporter::should_emit_progress(self.last_pct, pct) {
             return;
         }
         self.last_pct = pct;

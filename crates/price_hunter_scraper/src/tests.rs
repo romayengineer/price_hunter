@@ -7,8 +7,8 @@ use std::sync::atomic::Ordering;
 use anyhow::Result;
 use thirtyfour::prelude::*;
 
-use price_hunter_domain::net::url_contains_page_param;
-use price_hunter_domain::scrape::{AutoScrapeOptions, StrategyKind, effective_strategy};
+use price_hunter_plan::url_contains_page_param;
+use price_hunter_plan::{AutoScrapeOptions, StrategyKind, effective_strategy};
 
 use crate::driver::DriverPage;
 use crate::strategies::windowed::WINDOW_RELOADED;

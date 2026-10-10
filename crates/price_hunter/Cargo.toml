@@ -9,6 +9,7 @@ path = "src/main.rs"
 
 [dependencies]
 price_hunter_app = { path = "../price_hunter_app" }
+price_hunter_plan = { path = "../price_hunter_plan" }
 price_hunter_cli = { path = "../price_hunter_cli" }
 anyhow = "1"
 env_logger = "0.11"
@@ -19,7 +20,6 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 [dev-dependencies]
 price_hunter_browser = { path = "../price_hunter_browser" }
 price_hunter_detect = { path = "../price_hunter_detect" }
-price_hunter_domain = { path = "../price_hunter_domain" }
 price_hunter_scraper = { path = "../price_hunter_scraper" }
 price_hunter_store = { path = "../price_hunter_store" }
 pocketbase-sdk = { git = "https://github.com/sreedevk/pocketbase-sdk-rust", tag = "0.4.0" }

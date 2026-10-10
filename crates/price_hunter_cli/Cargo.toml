@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-price_hunter_domain = { path = "../price_hunter_domain" }
+price_hunter_plan = { path = "../price_hunter_plan" }
 
 [lints]
 workspace = true

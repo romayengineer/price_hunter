@@ -1,6 +1,6 @@
 use crate::common;
 
-use price_hunter_domain::model::Product;
+use price_hunter_model::Product;
 
 fn products() -> Vec<Product> {
     vec![

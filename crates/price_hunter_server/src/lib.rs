@@ -11,8 +11,8 @@ use axum::http::StatusCode;
 use axum::routing::get;
 use axum::{Json, Router};
 
-use price_hunter_domain::model::Matrix;
-use price_hunter_domain::usecases::matrix as matrix_service;
+use price_hunter_model::Matrix;
+use price_hunter_usecases::usecases::matrix as matrix_service;
 use price_hunter_store::Store;
 
 /// Serves the product × provider price matrix over HTTP for local UIs.

@@ -11,7 +11,7 @@ use price_hunter_browser as browser;
 use price_hunter_browser::instance::InstanceGuard;
 use price_hunter_capture as capture;
 use price_hunter_detect::detect::{self, Detection, Product};
-use price_hunter_domain::ports::{BrandCatalog, ProductCatalog};
+use price_hunter_usecases::ports::{BrandCatalog, ProductCatalog};
 use price_hunter_store::Store;
 
 use crate::connect;
@@ -103,7 +103,7 @@ fn update_state(state: &mut LoopState, source: Option<String>) {
     let Some(source) = source else {
         return;
     };
-    if !price_hunter_domain::capture::source_changed(state.last_source.as_deref(), &source) {
+    if !price_hunter_capture::source_changed(state.last_source.as_deref(), &source) {
         return;
     }
     state.last_source = Some(source.clone());
@@ -117,7 +117,7 @@ async fn capture_if_needed(driver: &WebDriver, state: &mut LoopState) {
         Some(d) => d.clone(),
         None => return,
     };
-    let delta = price_hunter_domain::model::product_delta(&detection.products, &mut state.seen);
+    let delta = price_hunter_model::product_delta(&detection.products, &mut state.seen);
     if delta.is_empty() {
         return;
     }
@@ -127,7 +127,7 @@ async fn capture_if_needed(driver: &WebDriver, state: &mut LoopState) {
         .await
         .map(|u| u.to_string())
         .unwrap_or_default();
-    let delta_detection = price_hunter_domain::capture::build_capture_delta(&detection, &delta);
+    let delta_detection = price_hunter_capture::build_capture_delta(&detection, &delta);
     let Some(path) = write_capture_with_rollback(state, &delta, &delta_detection, &url) else {
         return;
     };
@@ -151,7 +151,7 @@ fn write_capture_with_rollback(
         Ok(path) => Some(path),
         Err(e) => {
             log::error!("Could not write capture for {url}: {e}");
-            price_hunter_domain::capture::rollback_seen(&mut state.seen, delta);
+            price_hunter_capture::rollback_seen(&mut state.seen, delta);
             None
         }
     }

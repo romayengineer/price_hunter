@@ -2,7 +2,7 @@
 //! e-commerce HTML and extracts one [`Product`] per card. No browser needed.
 //!
 //! Detection record types (`Product`, `Detection`, …) live in
-//! `price_hunter_domain::model`; this module keeps only the scraper-based
+//! `price_hunter_model`; this module keeps only the scraper-based
 //! traversal.
 
 #![allow(clippy::cognitive_complexity)]
@@ -17,7 +17,7 @@ mod prices;
 mod tests;
 
 pub use container::diagnose_containers;
-pub use price_hunter_domain::model::{
+pub use price_hunter_model::{
     Container, ContainerCandidate, Detection, Price, Product, product_delta,
 };
 use container::{best_container, build_container};
@@ -56,7 +56,7 @@ pub fn detect_grid_with_brands(source: &str, brands: &[String]) -> Option<Detect
 /// to [`detect_grid_with_brands`].
 pub fn detect_grid_with_products(
     source: &str,
-    catalog: &[price_hunter_domain::model::ProductRow],
+    catalog: &[price_hunter_model::ProductRow],
 ) -> Option<Detection> {
     let mut brands: Vec<String> = catalog
         .iter()

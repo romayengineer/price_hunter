@@ -5,9 +5,9 @@ use super::super::tables::{
     PROVIDER_PRODUCT_PRICES_COLLECTION, PROVIDER_PRODUCTS_COLLECTION, PROVIDERS_COLLECTION,
     BrandLinkPayload,
 };
-use price_hunter_domain::error::PriceStoreError;
-use price_hunter_domain::model::{ProviderProductRow, ProviderRow};
-use price_hunter_domain::ports::ProviderCatalog;
+use price_hunter_model::PriceStoreError;
+use price_hunter_model::{ProviderProductRow, ProviderRow};
+use price_hunter_usecases::ports::ProviderCatalog;
 
 impl ProviderCatalog for Store {
     fn list_providers(&self) -> Result<Vec<ProviderRow>, PriceStoreError> {

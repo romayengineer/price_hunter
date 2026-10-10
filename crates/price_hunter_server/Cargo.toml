@@ -4,8 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-price_hunter_domain = { path = "../price_hunter_domain" }
 price_hunter_store = { path = "../price_hunter_store" }
+price_hunter_usecases = { path = "../price_hunter_usecases" }
+price_hunter_model = { path = "../price_hunter_model" }
 anyhow = "1"
 axum = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net"] }

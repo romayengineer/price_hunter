@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use price_hunter_domain::model::ProviderMatchRow;
+use price_hunter_model::ProviderMatchRow;
 
 /// Payload for the `provider_product_matches` collection.
 #[derive(Serialize, Clone)]

@@ -2,14 +2,14 @@ use anyhow::Context;
 
 use super::super::Store;
 use super::to_request;
-use price_hunter_domain::text::escape_filter;
+use price_hunter_text::escape_filter;
 use super::super::tables::{
     PRODUCTS_COLLECTION, PROVIDER_PRODUCT_MATCHES_COLLECTION, PROVIDER_PRODUCTS_COLLECTION,
     ProductImportPayload, ProductImportRow, ProductLinkPayload,
 };
-use price_hunter_domain::error::PriceStoreError;
-use price_hunter_domain::model::{ProductRow, ProviderMatchRow, ProviderProductRow, ProductInsert};
-use price_hunter_domain::ports::ProductCatalog;
+use price_hunter_model::PriceStoreError;
+use price_hunter_model::{ProductRow, ProviderMatchRow, ProviderProductRow, ProductInsert};
+use price_hunter_usecases::ports::ProductCatalog;
 
 impl ProductCatalog for Store {
     fn list_products(&self) -> Result<Vec<ProductRow>, PriceStoreError> {

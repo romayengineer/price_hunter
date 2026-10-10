@@ -97,7 +97,7 @@ pub(crate) struct ProductImageRow {
 #[allow(clippy::cognitive_complexity)]
 mod tests {
     use super::*;
-    use price_hunter_domain::time::iso8601;
+    use price_hunter_model::iso8601;
 
     #[test]
     fn provider_product_payload_serializes_relation_and_key() {

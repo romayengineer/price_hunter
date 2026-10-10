@@ -3,8 +3,8 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use super::Store;
-use price_hunter_domain::text::escape_filter;
-use price_hunter_domain::error::PriceStoreError;
+use price_hunter_text::escape_filter;
+use price_hunter_model::PriceStoreError;
 
 mod brands;
 mod matches;

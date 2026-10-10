@@ -2,15 +2,15 @@ use anyhow::{Context, Result};
 
 use super::super::Store;
 use super::to_request;
-use price_hunter_domain::text::escape_filter;
+use price_hunter_text::escape_filter;
 use super::super::tables::{
     PROVIDER_PRODUCT_MATCHES_COLLECTION, PROVIDER_PRODUCTS_COLLECTION, MatchListResponse,
     ProviderMatchPayload, ProductLinkPayload,
 };
-use price_hunter_domain::error::PriceStoreError;
-use price_hunter_domain::matching::{MIN_SCORE, MatchCandidate, match_candidate};
-use price_hunter_domain::model::{MatchInsert, ProviderMatchRow, ProviderProductRow};
-use price_hunter_domain::ports::MatchStore;
+use price_hunter_model::PriceStoreError;
+use price_hunter_matching::{MIN_SCORE, MatchCandidate, match_candidate};
+use price_hunter_model::{MatchInsert, ProviderMatchRow, ProviderProductRow};
+use price_hunter_usecases::ports::MatchStore;
 
 impl Store {
     /// Marks the match row for `(provider_product_id, product_id)` as

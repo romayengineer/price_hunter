@@ -6,7 +6,7 @@ use ego_tree::NodeId;
 use scraper::Html;
 use scraper::node::{Element, Node};
 
-use price_hunter_domain::model::{Container, ContainerCandidate};
+use price_hunter_model::{Container, ContainerCandidate};
 
 use super::prices::find_price_divs;
 

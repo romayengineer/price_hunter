@@ -4,11 +4,11 @@ use ego_tree::NodeId;
 use scraper::Html;
 use scraper::node::Node;
 
-use price_hunter_domain::matching::{
+use price_hunter_matching::{
     BRAND_MIN_SCORE, best_match, brand_coverage, brand_from_name, is_valid_brand_text,
 };
-use price_hunter_domain::model::Price;
-use price_hunter_domain::text::{self as domain_text, collapse_whitespace};
+use price_hunter_model::Price;
+use price_hunter_text::{self as domain_text, collapse_whitespace};
 
 /// Prepends the brand the site renders inside the card (as a separate element)
 /// to the extracted name. Names that already carry the brand — every brand

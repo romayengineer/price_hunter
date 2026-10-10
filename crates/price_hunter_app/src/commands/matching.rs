@@ -1,6 +1,6 @@
 //! Match commands: fuzzy product matching and link refresh.
 
-use price_hunter_domain::usecases::matching;
+use price_hunter_usecases::usecases::matching;
 
 use crate::connect;
 use crate::reporter::StdoutReporter;
@@ -10,7 +10,7 @@ use crate::reporter::StdoutReporter;
 pub fn match_products() -> anyhow::Result<()> {
     let store = connect()?;
     let summary = matching::match_products(&store, &mut StdoutReporter::new())?;
-    let pct = price_hunter_domain::reporter::progress_pct(
+    let pct = price_hunter_usecases::reporter::progress_pct(
         summary.matched,
         summary.provider_products
     ).unwrap_or(100.0);

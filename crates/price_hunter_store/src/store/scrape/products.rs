@@ -2,14 +2,14 @@ use std::collections::HashMap;
 
 use anyhow::Result;
 
-use price_hunter_domain::model::{Product, ProviderProductRow, ProviderRow};
-use price_hunter_domain::time::{iso8601, now_secs};
-use price_hunter_domain::usecases::persist::{
+use price_hunter_model::{Product, ProviderProductRow, ProviderRow};
+use price_hunter_model::{iso8601, now_secs};
+use price_hunter_usecases::usecases::persist::{
     price_unchanged, product_size, resolve_currency, stale_images,
 };
 
 use super::super::Store;
-use price_hunter_domain::text::escape_filter;
+use price_hunter_text::escape_filter;
 use super::super::tables::{
     PROVIDER_PRODUCT_IMAGES_COLLECTION, PROVIDER_PRODUCT_PRICES_COLLECTION,
     PROVIDER_PRODUCTS_COLLECTION, ProductImagePayload, ProductImageRow, ProviderPricePayload,

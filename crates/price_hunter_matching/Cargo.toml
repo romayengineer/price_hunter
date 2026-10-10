@@ -1,0 +1,12 @@
+[package]
+name = "price_hunter_matching"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+price_hunter_model = { path = "../price_hunter_model" }
+price_hunter_text = { path = "../price_hunter_text" }
+strsim = "0.11"
+
+[lints]
+workspace = true

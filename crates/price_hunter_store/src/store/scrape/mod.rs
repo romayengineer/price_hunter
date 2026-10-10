@@ -1,11 +1,11 @@
 use anyhow::Result;
 
-use price_hunter_domain::capture::container_class;
-use price_hunter_domain::model::{Detection, Product};
+use price_hunter_capture::container_class;
+use price_hunter_model::{Detection, Product};
 
 use super::Store;
 use super::error::Error;
-use price_hunter_domain::net::host_of;
+use price_hunter_plan::host_of;
 
 mod http;
 mod products;

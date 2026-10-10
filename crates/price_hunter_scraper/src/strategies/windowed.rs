@@ -8,8 +8,8 @@ use async_trait::async_trait;
 use thirtyfour::prelude::*;
 
 use price_hunter_detect::detect;
-use price_hunter_domain::net::{extract_page, set_page_url};
-use price_hunter_domain::scrape::{
+use price_hunter_plan::{extract_page, set_page_url};
+use price_hunter_plan::{
     POLL_INTERVAL, should_skip_window_reload, window_disabled,
 };
 

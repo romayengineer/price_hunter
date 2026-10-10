@@ -1,9 +1,9 @@
 use super::super::Store;
 use super::to_request;
 use super::super::tables::BRANDS_COLLECTION;
-use price_hunter_domain::error::PriceStoreError;
-use price_hunter_domain::model::BrandRow;
-use price_hunter_domain::ports::BrandCatalog;
+use price_hunter_model::PriceStoreError;
+use price_hunter_model::BrandRow;
+use price_hunter_usecases::ports::BrandCatalog;
 
 impl BrandCatalog for Store {
     fn list_brands(&self) -> Result<Vec<BrandRow>, PriceStoreError> {

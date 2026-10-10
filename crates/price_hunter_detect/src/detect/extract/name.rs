@@ -2,7 +2,7 @@ use ego_tree::{NodeId, NodeRef};
 use scraper::Html;
 use scraper::node::Node;
 
-use price_hunter_domain::text::{self as domain_text, collapse_whitespace};
+use price_hunter_text::{self as domain_text, collapse_whitespace};
 
 pub(super) fn guess_name(html: &Html, id: NodeId, container_id: NodeId) -> String {
     let Some(mut node) = html.tree.get(id) else {

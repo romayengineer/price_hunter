@@ -10,12 +10,12 @@ use thirtyfour::prelude::*;
 use async_trait::async_trait;
 
 use price_hunter_detect::detect::{self, Detection};
-use price_hunter_domain::scrape::{
+use price_hunter_plan::{
     AutoScrapeOptions, NO_GROWTH_LIMIT, NoGrowthTracker, POLL_INTERVAL, StrategyKind,
     effective_strategy, needs_window,
 };
 
-use price_hunter_domain::ports::DetectCatalog;
+use price_hunter_usecases::ports::DetectCatalog;
 use crate::strategies::{
     AutoScraper, InfiniteScroll, PageParam, ScrollAndClick, WindowedAutoScraper,
 };
@@ -249,7 +249,7 @@ async fn detect_products(driver: &WebDriver, state: &mut ScrapeState<'_>) -> Res
             state.tracker.reset();
             return Ok(0);
         }
-        return Ok(price_hunter_domain::capture::count_of(&state.best));
+        return Ok(price_hunter_capture::count_of(&state.best));
     };
     let count = detection.products.len();
     let container = &detection.container;
@@ -266,11 +266,11 @@ async fn detect_products(driver: &WebDriver, state: &mut ScrapeState<'_>) -> Res
         return Ok(count);
     }
     if state.best.as_ref().is_none_or(|b| count > b.products.len()) {
-        log::info!("new best: {count} products (was {})", price_hunter_domain::capture::count_of(&state.best));
+        log::info!("new best: {count} products (was {})", price_hunter_capture::count_of(&state.best));
         state.best = Some(detection);
         (state.on_growth)(state.best.as_ref().expect("best was just set"));
     }
-    Ok(price_hunter_domain::capture::count_of(&state.best))
+    Ok(price_hunter_capture::count_of(&state.best))
 }
 
 /// Polls the product count until it exceeds `before` (the count from before a

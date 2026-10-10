@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use price_hunter_domain::scrape::{AutoScrapeOptions, StrategyKind};
+use price_hunter_plan::{AutoScrapeOptions, StrategyKind};
 
 use crate::command::Command;
 

@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use anyhow::Context;
-use price_hunter_domain::ports::{ProductCatalog, ProviderCatalog};
+use price_hunter_usecases::ports::{ProductCatalog, ProviderCatalog};
 
 use crate::connect;
 use crate::prompt::confirm;
@@ -27,10 +27,10 @@ pub fn delete_products(path: Option<PathBuf>, yes: bool) -> anyhow::Result<()> {
 fn stale_products(
     store: &price_hunter_store::Store,
     path: Option<&PathBuf>,
-) -> anyhow::Result<Vec<price_hunter_domain::model::ProductRow>> {
+) -> anyhow::Result<Vec<price_hunter_model::ProductRow>> {
     let all = store.list_all_products()?;
     let keys = path.map(|p| csv_product_keys(p.as_path())).transpose()?;
-    Ok(price_hunter_domain::usecases::prune::stale_products(
+    Ok(price_hunter_usecases::usecases::prune::stale_products(
         all,
         keys.as_ref(),
     ))
@@ -38,14 +38,14 @@ fn stale_products(
 
 fn delete_product_pages(
     store: &price_hunter_store::Store,
-    stale: &[price_hunter_domain::model::ProductRow],
+    stale: &[price_hunter_model::ProductRow],
     yes: bool,
 ) -> anyhow::Result<()> {
     println!("{} canonical products to delete", stale.len());
-    let pages = price_hunter_domain::usecases::prune::page_count(stale.len());
+    let pages = price_hunter_usecases::usecases::prune::page_count(stale.len());
     let mut deleted = 0usize;
     for (page_index, page) in stale
-        .chunks(price_hunter_domain::usecases::prune::DELETE_PAGE_SIZE)
+        .chunks(price_hunter_usecases::usecases::prune::DELETE_PAGE_SIZE)
         .enumerate()
     {
         if !confirm_delete_page(page, page_index, pages, yes, deleted, stale.len())? {
@@ -64,7 +64,7 @@ fn delete_product_pages(
 }
 
 fn confirm_delete_page(
-    page: &[price_hunter_domain::model::ProductRow],
+    page: &[price_hunter_model::ProductRow],
     page_index: usize,
     pages: usize,
     yes: bool,
@@ -101,7 +101,7 @@ fn csv_product_keys(path: &std::path::Path) -> anyhow::Result<std::collections::
     let mut keys = std::collections::HashSet::new();
     for result in reader.records() {
         let record = result.with_context(|| format!("could not parse CSV at {}", path.display()))?;
-        if let Some(key) = price_hunter_domain::usecases::imports::parse_product_key(
+        if let Some(key) = price_hunter_usecases::usecases::imports::parse_product_key(
             record.get(0).unwrap_or_default(),
             record.get(1).unwrap_or_default(),
         ) {
@@ -117,7 +117,7 @@ fn csv_product_keys(path: &std::path::Path) -> anyhow::Result<std::collections::
 /// deleted without any prompt. Exits without opening a browser.
 pub fn delete_unbranded(yes: bool) -> anyhow::Result<()> {
     let store = connect()?;
-    let rows = price_hunter_domain::usecases::brands::unbranded_products(&store)?;
+    let rows = price_hunter_usecases::usecases::brands::unbranded_products(&store)?;
     println!(
         "{} provider products have no brand in their name",
         rows.len()

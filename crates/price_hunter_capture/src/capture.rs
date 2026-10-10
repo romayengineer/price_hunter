@@ -1,13 +1,13 @@
-//! Writes detections under `captures/<host>/`. Rendering and path logic
-//! live in `price_hunter_domain::capture`; this module owns the filesystem.
+//! Writes detections under `captures/<host>/`. Rendering lives in
+//! [`render`](super::render); this module owns the filesystem.
 
 use std::fs;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use price_hunter_domain::model::Detection;
+use price_hunter_model::Detection;
 
-pub use price_hunter_domain::capture::{build_capture_delta, build_delta_detection, render};
+use super::render::{capture_dir, render};
 
 /// Renders a capture as pretty-printed JSON and writes it under
 /// `dir/<host>/capture-<timestamp>.json` (falls back to `dir/` when the URL
@@ -17,7 +17,7 @@ pub fn write_capture(dir: &str, url: &str, detection: &Detection) -> std::io::Re
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs();
-    let subdir = price_hunter_domain::capture::capture_dir(dir, url);
+    let subdir = capture_dir(dir, url);
     let path = subdir.join(format!("capture-{now}.json"));
     fs::create_dir_all(&subdir)?;
     let json = render(url, now, detection).map_err(std::io::Error::other)?;

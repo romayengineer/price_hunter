@@ -4,7 +4,7 @@ use anyhow::Result;
 use async_trait::async_trait;
 use thirtyfour::prelude::*;
 
-use price_hunter_domain::scrape::{HEURISTIC_SELECTORS, text_matches_heuristic};
+use price_hunter_plan::{HEURISTIC_SELECTORS, text_matches_heuristic};
 
 use super::AutoScraper;
 

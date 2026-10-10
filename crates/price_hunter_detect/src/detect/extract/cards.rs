@@ -5,8 +5,8 @@ use scraper::Html;
 use scraper::node::Node;
 
 use super::super::prices::classify_div;
-use price_hunter_domain::model::Price;
-use price_hunter_domain::text::{self as domain_text, collapse_whitespace};
+use price_hunter_model::Price;
+use price_hunter_text::{self as domain_text, collapse_whitespace};
 
 /// Groups price divs into per-product cards: one entry per distinct
 /// [`card_of`] key, keeping the price-richest div when several divs map to

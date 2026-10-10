@@ -93,14 +93,16 @@ impl FlagSpec {
         }
     }
 
-    /// The usage label rendered in help (`-import-brands <csv>`).
+    /// The usage label rendered in help: canonical name plus value
+    /// placeholder (`-import-brands <csv>`). Extra aliases are documented
+    /// in the row's [`FlagSpec::help`] text so one long alias cannot widen
+    /// the description column for every other row.
     pub fn usage(&self) -> String {
-        let mut label = self.names.join(", ");
-        if !self.value.is_empty() {
-            label.push(' ');
-            label.push_str(self.value);
+        if self.value.is_empty() {
+            self.names[0].to_string()
+        } else {
+            format!("{} {}", self.names[0], self.value)
         }
-        label
     }
 }
 
@@ -180,7 +182,7 @@ pub static FLAGS: &[FlagSpec] = &[
         role: Role::Command,
         group: Group::ServerMeta,
         indented: false,
-        help: "Show this help and exit",
+        help: "Show this help and exit (aliases: -help, -h)",
         build: Some(help),
     },
     FlagSpec {
@@ -380,7 +382,7 @@ pub static FLAGS: &[FlagSpec] = &[
         role: Role::SubOption,
         group: Group::ServerMeta,
         indented: true,
-        help: "Reload ?page=N URL once count reaches N\n(0 disables)",
+        help: "Reload ?page=N URL once count reaches N (alias: -window;\n0 disables)",
         build: None,
     },
     FlagSpec {
@@ -390,7 +392,7 @@ pub static FLAGS: &[FlagSpec] = &[
         role: Role::GlobalSwitch,
         group: Group::Global,
         indented: false,
-        help: "Auto-accept confirmation prompts",
+        help: "Auto-accept confirmation prompts (alias: -y)",
         build: None,
     },
 ];

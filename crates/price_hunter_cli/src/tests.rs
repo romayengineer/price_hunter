@@ -256,6 +256,21 @@ fn spec_table_has_unique_names_and_matching_builders() {
     }
 }
 
+/// Usage labels show the canonical name only, so every extra alias must be
+/// documented in its row's help text instead.
+#[test]
+fn extra_aliases_are_documented_in_help() {
+    for spec in FLAGS.iter().filter(|spec| spec.names.len() > 1) {
+        for alias in &spec.names[1..] {
+            assert!(
+                spec.help.contains(alias),
+                "help for {} never mentions alias {alias}",
+                spec.names[0]
+            );
+        }
+    }
+}
+
 #[test]
 fn help_lists_every_command_flag_with_aligned_descriptions() {
     let text = help_text();

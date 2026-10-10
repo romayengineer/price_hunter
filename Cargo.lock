@@ -1563,6 +1563,7 @@ dependencies = [
  "price_hunter_cli",
  "price_hunter_core",
  "price_hunter_domain",
+ "price_hunter_store",
  "serde",
  "serde_json",
  "termios",
@@ -1654,11 +1655,17 @@ name = "price_hunter_store"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "csv",
+ "dirs",
+ "log",
  "pocketbase-sdk",
  "price_hunter_domain",
  "serde",
  "serde_json",
+ "thiserror",
+ "toml",
  "ureq",
+ "url",
 ]
 
 [[package]]

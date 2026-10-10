@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use price_hunter_domain::usecases::matrix as matrix_service;
 use price_hunter_domain::model::Matrix;
-use crate::infrastructure::store::Store;
+use price_hunter_store::Store;
 
 /// Serves the product × provider price matrix over HTTP for local UIs.
 ///

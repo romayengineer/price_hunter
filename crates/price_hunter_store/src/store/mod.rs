@@ -37,18 +37,24 @@ impl Store {
     /// and `POCKETBASE_SUPERUSER_PASSWORD` env vars overriding the file. The
     /// password is required (file or env).
     pub fn connect() -> Result<Self, Error> {
-        let config = crate::infrastructure::config::Config::load()
-            .map_err(|e| Error::Config(format!("{e:#}")))?;
-        let config = config.with_env();
+        let config = crate::config::Config::load()
+            .map_err(|e| Error::Config(format!("{e:#}")))?
+            .with_env();
+        Self::connect_with(&config)
+    }
+
+    /// Authenticates with an explicit [`crate::config::Config`] (DIP: callers
+    /// own config loading; the store only consumes it).
+    pub fn connect_with(config: &crate::config::Config) -> Result<Self, Error> {
         let password = config.password().map(str::to_owned).ok_or_else(|| {
             Error::Config(format!(
                 "no PocketBase password configured — set the password in {} or export \
                  POCKETBASE_SUPERUSER_PASSWORD",
-                crate::infrastructure::config::Config::path().display()
+                crate::config::Config::path().display()
             ))
         })?;
-        let base_url = config.pocketbase.url;
-        let email = config.pocketbase.email;
+        let base_url = config.pocketbase.url.clone();
+        let email = config.pocketbase.email.clone();
         let client = Client::new(&base_url)
             .superusers()
             .auth_with_password(&email, &password)

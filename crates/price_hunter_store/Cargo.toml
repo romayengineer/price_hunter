@@ -6,9 +6,15 @@ edition = "2024"
 [dependencies]
 price_hunter_domain = { path = "../price_hunter_domain" }
 anyhow = "1"
+csv = "1"
+dirs = "6"
+log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+thiserror = "2"
+toml = "0.8"
 ureq = "2"
+url = "2"
 pocketbase-sdk = { git = "https://github.com/sreedevk/pocketbase-sdk-rust", tag = "0.4.0" }
 
 [lints]

@@ -1,0 +1,182 @@
+use std::path::PathBuf;
+
+use price_hunter_domain::scrape::{AutoScrapeOptions, StrategyKind};
+
+use super::{Command, parse, wants_yes};
+
+fn args(rest: &[&str]) -> Vec<String> {
+    std::iter::once("pricehunter".to_string())
+        .chain(rest.iter().map(|a| a.to_string()))
+        .collect()
+}
+
+#[test]
+fn no_args_browses_without_a_url() {
+    assert_eq!(parse(&args(&[])), Command::Browse(None));
+}
+
+#[test]
+fn bare_url_selects_browse() {
+    assert_eq!(
+        parse(&args(&["https://www.parfumerie.com.ar/fragancias"])),
+        Command::Browse(Some("https://www.parfumerie.com.ar/fragancias".to_string()))
+    );
+}
+
+#[test]
+fn import_flags_take_the_following_value() {
+    assert_eq!(
+        parse(&args(&["-import-products", "products.csv"])),
+        Command::ImportProducts(PathBuf::from("products.csv"))
+    );
+    assert_eq!(
+        parse(&args(&["-import-brands", "brands.csv"])),
+        Command::ImportBrands(PathBuf::from("brands.csv"))
+    );
+    assert_eq!(
+        parse(&args(&["-export-matrix", "matrix.csv"])),
+        Command::ExportMatrix(PathBuf::from("matrix.csv"))
+    );
+    assert_eq!(
+        parse(&args(&["-export-products", "products.csv"])),
+        Command::ExportProducts(PathBuf::from("products.csv"))
+    );
+    assert_eq!(
+        parse(&args(&["-export-brands", "brands.csv"])),
+        Command::ExportBrands(PathBuf::from("brands.csv"))
+    );
+}
+
+#[test]
+fn bare_flags_dispatch_to_their_command() {
+    assert_eq!(parse(&args(&["-match-products"])), Command::MatchProducts);
+    assert_eq!(parse(&args(&["-link-matches"])), Command::LinkMatches);
+    assert_eq!(parse(&args(&["-match-brands"])), Command::MatchBrands);
+    assert_eq!(
+        parse(&args(&["-report-missing-brands"])),
+        Command::ReportMissingBrands
+    );
+    assert_eq!(
+        parse(&args(&["-delete-unbranded"])),
+        Command::DeleteUnbranded
+    );
+    assert_eq!(
+        parse(&args(&["-import-unmatched"])),
+        Command::ImportUnmatched
+    );
+    assert_eq!(parse(&args(&["-matrix-server"])), Command::MatrixServer);
+    assert_eq!(parse(&args(&["-version"])), Command::Version);
+}
+
+#[test]
+fn version_flag_wins_over_other_flags() {
+    assert_eq!(
+        parse(&args(&["-version", "-match-products"])),
+        Command::Version
+    );
+    assert_eq!(
+        parse(&args(&["-matrix-server", "-version"])),
+        Command::Version
+    );
+    assert_eq!(
+        parse(&args(&["-import-brands", "b.csv", "-version"])),
+        Command::Version
+    );
+}
+
+#[test]
+fn delete_products_flag_parses_optional_path() {
+    assert_eq!(
+        parse(&args(&["-delete-products"])),
+        Command::DeleteProducts(None)
+    );
+    assert_eq!(
+        parse(&args(&["-delete-products", "products.csv"])),
+        Command::DeleteProducts(Some(PathBuf::from("products.csv")))
+    );
+    assert_eq!(
+        parse(&args(&["-delete-products", "-yes"])),
+        Command::DeleteProducts(None)
+    );
+    assert_eq!(
+        parse(&args(&["-delete-products", "products.csv", "-yes"])),
+        Command::DeleteProducts(Some(PathBuf::from("products.csv")))
+    );
+}
+
+#[test]
+fn auto_scrape_flag_collects_url_and_modifiers() {
+    assert_eq!(
+        parse(&args(&["-auto-scrape", "https://example.com/list"])),
+        Command::AutoScrape(AutoScrapeOptions {
+            url: "https://example.com/list".to_string(),
+            strategy: None,
+            button: None,
+            page_param: String::new(),
+            headless: false,
+            window_threshold: None,
+        })
+    );
+    assert_eq!(
+        parse(&args(&[
+            "-auto-scrape",
+            "https://example.com/list",
+            "-strategy",
+            "page",
+            "-page-param",
+            "pg",
+            "-button",
+            ".load-more",
+            "-headless"
+        ])),
+        Command::AutoScrape(AutoScrapeOptions {
+            url: "https://example.com/list".to_string(),
+            strategy: Some(StrategyKind::Page),
+            button: Some(".load-more".to_string()),
+            page_param: "pg".to_string(),
+            headless: true,
+            window_threshold: None,
+        })
+    );
+}
+
+#[test]
+fn flags_win_over_a_bare_url() {
+    assert_eq!(
+        parse(&args(&["-matrix-server", "https://example.com"])),
+        Command::MatrixServer
+    );
+}
+
+#[test]
+fn yes_flag_does_not_select_a_command() {
+    assert_eq!(
+        parse(&args(&["-delete-unbranded", "-yes"])),
+        Command::DeleteUnbranded
+    );
+}
+
+#[test]
+fn wants_yes_recognizes_yes_and_y() {
+    assert!(wants_yes(&args(&["-delete-unbranded", "-yes"])));
+    assert!(wants_yes(&args(&["-delete-unbranded", "-y"])));
+    assert!(!wants_yes(&args(&["-delete-unbranded"])));
+    assert!(!wants_yes(&args(&[])));
+}
+
+#[test]
+fn flag_precedence_follows_the_fixed_order() {
+    assert_eq!(
+        parse(&args(&["-match-products", "-import-brands", "b.csv"])),
+        Command::ImportBrands(PathBuf::from("b.csv"))
+    );
+    assert_eq!(
+        parse(&args(&[
+            "-import-brands",
+            "b.csv",
+            "-import-products",
+            "p.csv"
+        ])),
+        Command::ImportProducts(PathBuf::from("p.csv"))
+    );
+}

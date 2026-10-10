@@ -1,0 +1,13 @@
+[package]
+name = "price_hunter_app"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+price_hunter_domain = { path = "../price_hunter_domain" }
+price_hunter_cli = { path = "../price_hunter_cli" }
+anyhow = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net"] }
+
+[lints]
+workspace = true

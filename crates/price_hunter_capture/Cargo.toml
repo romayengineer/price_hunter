@@ -1,0 +1,11 @@
+[package]
+name = "price_hunter_capture"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+price_hunter_domain = { path = "../price_hunter_domain" }
+serde_json = "1"
+
+[lints]
+workspace = true

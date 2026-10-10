@@ -1,0 +1,10 @@
+[package]
+name = "price_hunter_cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+price_hunter_domain = { path = "../price_hunter_domain" }
+
+[lints]
+workspace = true

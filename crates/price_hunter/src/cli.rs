@@ -1,6 +1,6 @@
 //! Binary-side CLI: dispatches [`Command`], connects the store, and
 //! owns all user-facing output. Argument parsing lives in
-//! `price_hunter_domain::cli`; the application layer stays silent — progress
+//! `price_hunter_cli`; the application layer stays silent — progress
 //! flows through [`Reporter`] and results are printed here.
 
 use std::path::PathBuf;
@@ -9,7 +9,7 @@ use std::time::Duration;
 use anyhow::Context;
 use thirtyfour::prelude::*;
 
-pub use price_hunter_domain::cli::{Command, parse, wants_yes};
+pub use price_hunter_cli::{Command, parse, wants_yes};
 use price_hunter_domain::reporter::Reporter;
 use price_hunter_domain::scrape::AutoScrapeOptions;
 use price_hunter_domain::usecases::{brands, imports, matching, matrix};

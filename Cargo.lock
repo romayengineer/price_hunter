@@ -1558,6 +1558,7 @@ dependencies = [
  "env_logger",
  "log",
  "pocketbase-sdk",
+ "price_hunter_cli",
  "price_hunter_core",
  "price_hunter_domain",
  "serde",
@@ -1571,6 +1572,39 @@ dependencies = [
  "tracing-subscriber",
  "ureq",
  "url",
+]
+
+[[package]]
+name = "price_hunter_app"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "price_hunter_cli",
+ "price_hunter_domain",
+ "tokio",
+]
+
+[[package]]
+name = "price_hunter_browser"
+version = "0.1.0"
+dependencies = [
+ "thirtyfour",
+ "tokio",
+]
+
+[[package]]
+name = "price_hunter_capture"
+version = "0.1.0"
+dependencies = [
+ "price_hunter_domain",
+ "serde_json",
+]
+
+[[package]]
+name = "price_hunter_cli"
+version = "0.1.0"
+dependencies = [
+ "price_hunter_domain",
 ]
 
 [[package]]
@@ -1598,6 +1632,29 @@ dependencies = [
  "serde_json",
  "strsim",
  "url",
+]
+
+[[package]]
+name = "price_hunter_scraper"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "price_hunter_domain",
+ "thirtyfour",
+ "tokio",
+]
+
+[[package]]
+name = "price_hunter_store"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "pocketbase-sdk",
+ "price_hunter_domain",
+ "serde",
+ "serde_json",
+ "ureq",
 ]
 
 [[package]]

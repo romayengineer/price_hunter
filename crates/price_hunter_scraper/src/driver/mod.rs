@@ -1,14 +1,19 @@
 //! Shared drive loop: builds strategies and scrapes until no growth.
 //!
 //! Split by responsibility: [`factory`] picks the strategy for a URL,
-//! [`run`] drives it to exhaustion, [`page`] holds the test-only
-//! driver abstraction.
+//! [`loop`](r#loop) drives it to exhaustion, [`detect`] detects the grid on
+//! the live page, [`wait`] settles each batch, [`state`] holds the loop state
+//! plus the window-reload signal, [`page`] holds the driver abstraction, and
+//! [`run`] re-exports the public entry points.
 
+pub mod detect;
 pub mod factory;
 pub mod page;
+pub mod r#loop;
 pub mod run;
+pub mod state;
+pub mod wait;
 
-#[cfg(test)]
 pub(crate) use page::DriverPage;
 
 pub use factory::strategy_for;

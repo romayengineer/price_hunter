@@ -1,22 +1,22 @@
 //! Minimal driver abstraction so `WindowedAutoScraper` can be tested offline
 //! with a fake driver that serves synthetic HTML and records `goto` calls.
-//! Only compiled for tests to avoid `async_trait` double-boxing in production
-//! (see 3f35cac regression — `DriverPage` added generic `try_reload` boxed
-//! futures + `Windowed` unconditional wrapping → stack overflow on 5M pages).
 //!
-//! One reason to change: what a page driver looks like in tests.
+//! One reason to change: what a page driver looks like.
+//!
+//! Compiled unconditionally (not just for tests) so the windowing strategy
+//! shares one generic `try_reload`/`peek_count` implementation for both the
+//! real [`WebDriver`] and test fakes. Strategy wrapping stays conditional in
+//! `factory` (see `needs_window`), so this does not reintroduce the 3f35cac
+//! regression (generic `try_reload` boxed futures + unconditional wrapping →
+//! stack overflow on 5M pages).
 
-#[cfg(test)]
 use anyhow::Result;
-#[cfg(test)]
 use thirtyfour::prelude::*;
 
-#[cfg(test)]
 use async_trait::async_trait;
 
 /// Minimal driver abstraction so `WindowedAutoScraper` can be tested offline
 /// with a fake driver that serves synthetic HTML and records `goto` calls.
-#[cfg(test)]
 #[async_trait]
 pub(crate) trait DriverPage: Send + Sync {
     /// The current page URL.
@@ -27,7 +27,6 @@ pub(crate) trait DriverPage: Send + Sync {
     async fn goto(&self, url: &str) -> Result<()>;
 }
 
-#[cfg(test)]
 #[async_trait]
 impl DriverPage for WebDriver {
     async fn current_url(&self) -> Result<String> {

@@ -3,9 +3,12 @@
 //! stays here while the application layer stays silent.
 
 pub mod brands;
+pub mod delete_products;
+pub mod delete_unbranded;
 pub mod export;
 pub mod import;
 pub mod matching;
+pub mod pages;
 pub mod prune;
 
 pub use brands::{match_brands, report_missing_brands};

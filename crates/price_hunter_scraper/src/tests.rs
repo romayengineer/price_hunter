@@ -2,7 +2,6 @@
 
 use std::sync::Mutex;
 use std::sync::Mutex as StdMutex;
-use std::sync::atomic::Ordering;
 
 use anyhow::Result;
 use thirtyfour::prelude::*;
@@ -11,7 +10,7 @@ use price_hunter_plan::url_contains_page_param;
 use price_hunter_plan::{AutoScrapeOptions, StrategyKind, effective_strategy};
 
 use crate::driver::DriverPage;
-use crate::strategies::windowed::WINDOW_RELOADED;
+use crate::driver::state::{reset_window_reloaded, window_reloaded};
 use crate::strategies::{AutoScraper, WindowedAutoScraper};
 
 static WINDOW_TEST_LOCK: StdMutex<()> = StdMutex::new(());
@@ -102,7 +101,7 @@ fn fake_html(n: usize) -> String {
 }
 
 fn reset_window_state() {
-    WINDOW_RELOADED.store(false, Ordering::SeqCst);
+    reset_window_reloaded();
 }
 
 #[tokio::test]
@@ -119,7 +118,7 @@ async fn window_reload_fires_at_threshold() {
         driver.goto_log.lock().unwrap()[0],
         "https://example.com/list?page=8"
     );
-    assert!(WINDOW_RELOADED.load(Ordering::SeqCst));
+    assert!(window_reloaded());
     assert!(scraper.reloaded.contains(&8));
 }
 
@@ -132,7 +131,7 @@ async fn window_no_reload_under_threshold() {
     let reloaded = scraper.try_reload_if_needed(&driver).await.unwrap();
     assert!(!reloaded, "should not reload when 119 < 120");
     assert!(driver.goto_log.lock().unwrap().is_empty());
-    assert!(!WINDOW_RELOADED.load(Ordering::SeqCst));
+    assert!(!window_reloaded());
     assert!(!scraper.reloaded.contains(&8));
 }
 
@@ -145,8 +144,8 @@ async fn window_already_reloaded_page_skips() {
     // first reload
     assert!(scraper.try_reload_if_needed(&driver).await.unwrap());
     assert_eq!(driver.goto_log.lock().unwrap().len(), 1);
-    // WINDOW_RELOADED was set, reset to simulate detect_products consuming it
-    WINDOW_RELOADED.store(false, Ordering::SeqCst);
+    // flag was set, reset to simulate detect_products consuming it
+    reset_window_reloaded();
     // second call with same page should not reload again (once per page)
     let second = scraper.try_reload_if_needed(&driver).await.unwrap();
     assert!(!second, "second reload on same page should be skipped");
@@ -167,7 +166,7 @@ async fn window_reload_exact_same_url_preserving_params() {
         driver.goto_log.lock().unwrap()[0],
         "https://example.com/list?sort=price&foo=bar&page=8"
     );
-    assert!(WINDOW_RELOADED.load(Ordering::SeqCst));
+    assert!(window_reloaded());
 }
 
 #[tokio::test]

@@ -11,6 +11,9 @@ use crate::command::Command;
 /// order; a bare URL (first non-`-` argument) selects [`Command::Browse`].
 pub fn parse(args: &[String]) -> Command {
     let rest = &args[1..];
+    if let Some(cmd) = parse_help(rest) {
+        return cmd;
+    }
     if let Some(cmd) = parse_version(rest) {
         return cmd;
     }
@@ -24,6 +27,12 @@ pub fn parse(args: &[String]) -> Command {
         return cmd;
     }
     Command::Browse(rest.iter().find(|a| !a.starts_with('-')).cloned())
+}
+
+fn parse_help(rest: &[String]) -> Option<Command> {
+    rest.iter()
+        .any(|a| a == "--help" || a == "-help" || a == "-h")
+        .then_some(Command::Help)
 }
 
 fn parse_version(rest: &[String]) -> Option<Command> {

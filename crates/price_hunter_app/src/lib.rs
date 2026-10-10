@@ -37,6 +37,7 @@ pub async fn run(command: Command, yes: bool) -> anyhow::Result<()> {
         Command::ImportUnmatched => commands::import_unmatched(yes),
         Command::MatrixServer => commands::matrix_server().await,
         Command::Version => commands::print_version(),
+        Command::Help => commands::print_help(),
         Command::AutoScrape(options) => session::auto_scrape(&options).await,
         Command::Browse(url) => session::browse(url).await,
     }

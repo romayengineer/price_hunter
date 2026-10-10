@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use price_hunter_plan::{AutoScrapeOptions, StrategyKind};
 
-use super::{Command, parse, wants_yes};
+use super::{Command, help_text, parse, wants_yes};
 
 fn args(rest: &[&str]) -> Vec<String> {
     std::iter::once("pricehunter".to_string())
@@ -176,6 +176,53 @@ fn wants_yes_recognizes_yes_and_y() {
     assert!(!wants_yes(&args(&[])));
 }
 
+#[test]
+fn help_flags_dispatch_to_help() {
+    assert_eq!(parse(&args(&["--help"])), Command::Help);
+    assert_eq!(parse(&args(&["-help"])), Command::Help);
+    assert_eq!(parse(&args(&["-h"])), Command::Help);
+}
+
+#[test]
+fn help_flag_wins_over_other_flags() {
+    assert_eq!(parse(&args(&["-version", "--help"])), Command::Help);
+    assert_eq!(parse(&args(&["--help", "-match-products"])), Command::Help);
+    assert_eq!(
+        parse(&args(&["-import-brands", "b.csv", "-h"])),
+        Command::Help
+    );
+}
+
+#[test]
+fn help_text_mentions_every_flag() {
+    let text = help_text();
+    for flag in [
+        "-import-products",
+        "-import-brands",
+        "-import-unmatched",
+        "-export-matrix",
+        "-export-products",
+        "-export-brands",
+        "-delete-products",
+        "-match-products",
+        "-link-matches",
+        "-match-brands",
+        "-report-missing-brands",
+        "-delete-unbranded",
+        "-matrix-server",
+        "-auto-scrape",
+        "-strategy",
+        "-button",
+        "-page-param",
+        "-headless",
+        "-window-threshold",
+        "-version",
+        "--help",
+        "-yes",
+    ] {
+        assert!(text.contains(flag), "help text misses {flag}");
+    }
+}
 #[test]
 fn flag_precedence_follows_the_fixed_order() {
     assert_eq!(

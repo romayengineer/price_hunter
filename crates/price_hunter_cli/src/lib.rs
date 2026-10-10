@@ -4,10 +4,12 @@
 #![deny(missing_docs)]
 
 mod command;
+mod help;
 mod parse;
 
 #[cfg(test)]
 mod tests;
 
 pub use command::Command;
+pub use help::help_text;
 pub use parse::{parse, wants_yes};

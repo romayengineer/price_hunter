@@ -11,6 +11,11 @@ async fn version_runs_without_side_effects() {
     assert!(run(Command::Version, false).await.is_ok());
 }
 
+#[tokio::test]
+async fn help_runs_without_side_effects() {
+    assert!(run(Command::Help, false).await.is_ok());
+}
+
 #[test]
 fn confirm_with_yes_returns_true_without_reading_stdin() {
     assert!(confirm("Delete these rows? [y/N]", true).unwrap());

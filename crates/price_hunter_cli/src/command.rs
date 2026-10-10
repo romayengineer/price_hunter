@@ -36,6 +36,8 @@ pub enum Command {
     MatrixServer,
     /// `-version`
     Version,
+    /// `--help` (`-help`, `-h`)
+    Help,
     /// `-auto-scrape <url> [...]`
     AutoScrape(AutoScrapeOptions),
     /// Default: open a browser, optionally at a URL, and poll for captures.

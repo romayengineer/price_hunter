@@ -1,4 +1,6 @@
-//! Shared drive loop: builds strategies and scrapes until no growth.
+//! Shared drive loop: scrapes until the detected product count stops growing.
+//!
+//! One reason to change: how the load-more loop terminates and reports growth.
 
 use std::sync::atomic::Ordering;
 use std::time::Duration;
@@ -6,79 +8,13 @@ use std::time::Duration;
 use anyhow::Result;
 use thirtyfour::prelude::*;
 
-#[cfg(test)]
-use async_trait::async_trait;
-
 use price_hunter_detect::detect::{self, Detection};
-use price_hunter_plan::{
-    AutoScrapeOptions, NO_GROWTH_LIMIT, NoGrowthTracker, POLL_INTERVAL, StrategyKind,
-    effective_strategy, needs_window,
-};
+use price_hunter_plan::{NO_GROWTH_LIMIT, NoGrowthTracker, POLL_INTERVAL};
 
 use price_hunter_usecases::ports::DetectCatalog;
-use crate::strategies::{
-    AutoScraper, InfiniteScroll, PageParam, ScrollAndClick, WindowedAutoScraper,
-};
+
+use crate::strategies::AutoScraper;
 use crate::strategies::windowed::WINDOW_RELOADED;
-
-/// Minimal driver abstraction so `WindowedAutoScraper` can be tested offline
-/// with a fake driver that serves synthetic HTML and records `goto` calls.
-/// Only compiled for tests to avoid `async_trait` double-boxing in production
-/// (see 3f35cac regression — `DriverPage` added generic `try_reload` boxed
-/// futures + `Windowed` unconditional wrapping → stack overflow on 5M pages).
-#[cfg(test)]
-#[async_trait]
-pub(crate) trait DriverPage: Send + Sync {
-    /// The current page URL.
-    async fn current_url(&self) -> Result<String>;
-    /// The current page HTML source.
-    async fn source(&self) -> Result<String>;
-    /// Navigates to `url`.
-    async fn goto(&self, url: &str) -> Result<()>;
-}
-
-#[cfg(test)]
-#[async_trait]
-impl DriverPage for WebDriver {
-    async fn current_url(&self) -> Result<String> {
-        Ok(self.current_url().await?.to_string())
-    }
-    async fn source(&self) -> Result<String> {
-        Ok(self.source().await?)
-    }
-    async fn goto(&self, url: &str) -> Result<()> {
-        Ok(self.goto(url).await?)
-    }
-}
-
-/// Builds the strategy for `url`, applying CLI overrides on top of the
-/// host-specific default. Any strategy is wrapped with
-/// [`WindowedAutoScraper`] when windowing is enabled (`window_threshold != 0`);
-/// the wrapper itself checks `current_url` for `?page=N` (or custom
-/// `-page-param`) at runtime, so the same page is reloaded once the product count
-/// reaches `window_threshold`, dropping earlier products from the DOM.
-pub fn strategy_for(url: &str, options: &AutoScrapeOptions) -> Box<dyn AutoScraper> {
-    let kind = effective_strategy(url, options);
-    let inner: Box<dyn AutoScraper> = match kind {
-        StrategyKind::ScrollClick => Box::new(ScrollAndClick::new(options.button.clone())),
-        StrategyKind::InfiniteScroll => Box::new(InfiniteScroll),
-        StrategyKind::Page => Box::new(PageParam::new(
-            url.to_string(),
-            options.page_param_name().to_string(),
-        )),
-    };
-    let threshold = options.window_threshold();
-    let param = options.page_param_name();
-    if needs_window(threshold) {
-        Box::new(WindowedAutoScraper::new(
-            inner,
-            param.to_string(),
-            threshold,
-        ))
-    } else {
-        inner
-    }
-}
 
 #[allow(clippy::cognitive_complexity)]
 fn detect_best_with_store(source: &str, store: Option<&dyn DetectCatalog>) -> Option<Detection> {

@@ -29,7 +29,7 @@ price_hunter/                  # monorepo + workspace root (Cargo.toml)
 ├── crates/price_hunter_cli/   # argv parsing (Command, parse, wants_yes)
 ├── crates/price_hunter_detect/ # grid detection (detect/, tests/{sites,fixtures})
 ├── crates/price_hunter_store/  # PocketBase adapter (store/repo|scrape, config)
-├── crates/price_hunter_scraper/# auto-scrape (driver, strategies/, catalog)
+├── crates/price_hunter_scraper/# auto-scrape (driver/{factory,run,page}, strategies/)
 ├── crates/price_hunter_browser/# Chrome launch + InstanceGuard
 ├── crates/price_hunter_capture/# capture file writes
 ├── crates/price_hunter_config/ # TOML + env config
@@ -59,7 +59,7 @@ arbitrary e-commerce HTML and captures them as JSON. Uses `thirtyfour`
 - `price_hunter_capture::write_capture` — writes JSON captures under
   `captures/<host>/` (rendering in `price_hunter_capture`).
 - `price_hunter_scraper` — automatic site scraping (`driver` loop +
-  `strategies/{scroll_click,infinite,page,windowed}`, `catalog::DetectCatalog`
+  `strategies/{scroll_click,infinite,page,windowed}`, `driver/{factory,run,page}`, `DetectCatalog` (in `price_hunter_usecases::ports`)
   port so the loop stays independent of the store). The `AutoScraper` trait
   abstracts how a listing page reveals more products; `scrape_until_no_growth`
   re-detects the count after every step and stops after `NO_GROWTH_LIMIT`

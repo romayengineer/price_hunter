@@ -23,10 +23,10 @@ pub use error::Error;
 /// (superusers bypass collection rules, so no app user is required).
 pub struct Store {
     client: Client<Auth>,
-    /// Pooled HTTP client used for hot paths (e.g. bulk match inserts) where
-    /// the SDK's one-shot `ureq::get/post` calls would open a fresh TCP
-    /// connection per request and exhaust macOS ephemeral ports.
-    agent: ureq::Agent,
+    /// Pooled PocketBase transport. Owns URL building, auth headers and the
+    /// keep-alive connection; the SDK client above is kept for the SDK-typed
+    /// record calls (`list_all`, imports, confirm lookups).
+    pb: price_hunter_pb_client::PbClient,
 }
 
 impl Store {
@@ -59,9 +59,16 @@ impl Store {
             .superusers()
             .auth_with_password(&email, &password)
             .map_err(|e| Error::Auth(format!("could not authenticate at {base_url}: {e}")))?;
-        Ok(Self {
-            client,
-            agent: ureq::Agent::new(),
-        })
+        let token = client
+            .auth_token
+            .clone()
+            .ok_or_else(|| Error::Auth("PocketBase did not return an auth token".to_string()))?;
+        let pb = price_hunter_pb_client::PbClient::new(&base_url, &token);
+        Ok(Self { client, pb })
+    }
+
+    /// The pooled transport (URL building + authenticated pooled requests).
+    pub(crate) fn pb(&self) -> &price_hunter_pb_client::PbClient {
+        &self.pb
     }
 }

@@ -11,7 +11,7 @@ pub(crate) mod providers;
 
 pub(crate) use brands::BrandPayload;
 pub(crate) use collections::*;
-pub(crate) use matches::{MatchListResponse, ProviderMatchPayload};
+pub(crate) use matches::ProviderMatchPayload;
 pub(crate) use prices::{PriceRow, ProviderPricePayload, ProviderPriceRow};
 pub(crate) use products::{
     BrandLinkPayload, ProductImagePayload, ProductImageRow, ProductImportPayload, ProductImportRow,

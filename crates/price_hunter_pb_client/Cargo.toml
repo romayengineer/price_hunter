@@ -1,0 +1,15 @@
+[package]
+name = "price_hunter_pb_client"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+price_hunter_model = { path = "../price_hunter_model" }
+price_hunter_text = { path = "../price_hunter_text" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+ureq = "2"
+url = "2"
+
+[lints]
+workspace = true

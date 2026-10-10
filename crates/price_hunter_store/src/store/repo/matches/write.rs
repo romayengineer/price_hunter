@@ -2,6 +2,7 @@ use anyhow::{Context, Result};
 
 use price_hunter_matching::MatchCandidate;
 use price_hunter_model::{MatchInsert, PriceStoreError, ProviderMatchRow};
+use price_hunter_pb_client::is_unique_violation;
 use price_hunter_text::escape_filter;
 
 use crate::store::Store;
@@ -14,6 +15,8 @@ use super::super::to_request;
 /// Writes of `provider_product_matches` rows.
 ///
 /// One reason to change: how comparison rows are inserted/confirmed over HTTP.
+/// Transport mechanics (pooled POST, unique-violation detection) live in
+/// `price_hunter_pb_client`.
 impl Store {
     /// Writes one `provider_product_matches` row for a computed comparison so
     /// the score survives a crash even if the rest of the run does not. A pair
@@ -21,25 +24,18 @@ impl Store {
     /// instead of failing, so a concurrent `-match-products` run can't abort
     /// this one with a 400.
     ///
-    /// Uses the pooled agent (not the SDK's one-shot HTTP calls) so hundreds of
-    /// thousands of sequential inserts reuse a single TCP connection instead
-    /// of exhausting the OS ephemeral port range.
+    /// Uses the pooled transport (not the SDK's one-shot HTTP calls) so
+    /// hundreds of thousands of sequential inserts reuse a single TCP
+    /// connection instead of exhausting the OS ephemeral port range.
     pub(crate) fn write_match(
         &self,
         provider_product_id: &str,
         product_id: &str,
         score: f64,
     ) -> Result<MatchInsert, PriceStoreError> {
-        let url = format!(
-            "{}/api/collections/{}/records",
-            self.client.base_url, PROVIDER_PRODUCT_MATCHES_COLLECTION
-        );
-        let token = self
-            .client
-            .auth_token
-            .as_deref()
-            .context("not authenticated to PocketBase")
-            .map_err(to_request)?;
+        let url = self
+            .pb()
+            .collection_url(PROVIDER_PRODUCT_MATCHES_COLLECTION);
         let body = serde_json::to_string(&ProviderMatchPayload {
             provider_product_id: provider_product_id.to_string(),
             product_id: product_id.to_string(),
@@ -48,13 +44,7 @@ impl Store {
         })
         .context("could not serialize match")
         .map_err(to_request)?;
-        let response = self
-            .agent
-            .post(&url)
-            .set("Authorization", token)
-            .set("Content-Type", "application/json")
-            .send_string(&body);
-        match response {
+        match self.pb().post_raw(&url, &body) {
             Ok(response) => {
                 if !(200..300).contains(&response.status()) {
                     return Err(PriceStoreError::Request(format!(
@@ -66,7 +56,7 @@ impl Store {
             }
             Err(ureq::Error::Status(status, response)) => {
                 let detail = response.into_string().unwrap_or_default();
-                if status == 400 && detail.contains("validation_not_unique") {
+                if status == 400 && is_unique_violation(&detail) {
                     return Ok(MatchInsert::AlreadyExists);
                 }
                 Err(PriceStoreError::Request(format!(

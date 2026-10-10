@@ -1665,6 +1665,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "price_hunter_pb_client"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "price_hunter_model",
+ "price_hunter_text",
+ "serde",
+ "ureq",
+ "url",
+]
+
+[[package]]
 name = "price_hunter_plan"
 version = "0.1.0"
 dependencies = [
@@ -1711,6 +1723,7 @@ dependencies = [
  "price_hunter_config",
  "price_hunter_matching",
  "price_hunter_model",
+ "price_hunter_pb_client",
  "price_hunter_plan",
  "price_hunter_text",
  "price_hunter_usecases",

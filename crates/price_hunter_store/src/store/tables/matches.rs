@@ -2,9 +2,7 @@
 
 #![deny(missing_docs)]
 
-use serde::{Deserialize, Serialize};
-
-use price_hunter_model::ProviderMatchRow;
+use serde::Serialize;
 
 /// Payload for the `provider_product_matches` collection.
 #[derive(Serialize, Clone)]
@@ -17,13 +15,6 @@ pub(crate) struct ProviderMatchPayload {
     pub(crate) score: f64,
     /// Match status.
     pub(crate) status: String,
-}
-
-/// Page shape of a `provider_product_matches` list response.
-#[derive(Deserialize)]
-pub(crate) struct MatchListResponse {
-    /// Match rows.
-    pub(crate) items: Vec<ProviderMatchRow>,
 }
 
 #[cfg(test)]

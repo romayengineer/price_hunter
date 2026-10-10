@@ -1,11 +1,10 @@
-//! Fuzzy-match persistence: reads, parallel bulk loads, writes, linking.
+//! Fuzzy-match persistence: reads, writes, linking.
 //!
 //! The `MatchStore` trait impl lives here and keeps its signatures; each
 //! method delegates to the focused submodule that owns its policy:
-//! `query` (reads), `bulk` (`ParallelMatchLoader`), `write` (inserts +
+//! `query` (reads via the shared `PbClient` fan-out), `write` (inserts +
 //! confirm), `link` (unlink/link).
 
-mod bulk;
 mod link;
 mod query;
 mod write;
@@ -13,9 +12,7 @@ mod write;
 // SRP surface: kept as the stable path for callers; no in-crate consumer
 // outside the defining modules yet.
 #[allow(unused_imports)]
-pub(crate) use bulk::ParallelMatchLoader;
-#[allow(unused_imports)]
-pub(crate) use query::fetch_pp_matches;
+pub(crate) use price_hunter_pb_client::fetch_pp_matches;
 
 use price_hunter_matching::MatchCandidate;
 use price_hunter_model::{MatchInsert, PriceStoreError, ProviderMatchRow, ProviderProductRow};

@@ -1,4 +1,4 @@
-use price_hunter::detect::detect_grid;
+use price_hunter_detect::detect::detect_grid;
 
 const FABILU_URL: &str = "https://perfumeriasfabilu.com.ar/categoria/perfumeria/";
 

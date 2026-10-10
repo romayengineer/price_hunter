@@ -5,8 +5,8 @@ use std::time::Duration;
 use thirtyfour::prelude::*;
 use tokio::time::Instant;
 
-use price_hunter::browser;
-use price_hunter::detect;
+use price_hunter_browser as browser;
+use price_hunter_detect::detect;
 
 #[test]
 #[ignore = "diagnostic, requires network and a browser session"]

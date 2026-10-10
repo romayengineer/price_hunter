@@ -1,6 +1,6 @@
 use pocketbase_sdk::client::Client;
-use price_hunter::detect::{Container, Detection, Product};
-use price_hunter::store::Store;
+use price_hunter_detect::detect::{Container, Detection, Product};
+use price_hunter_store::Store;
 use serde::Deserialize;
 
 fn sample_detection() -> Detection {

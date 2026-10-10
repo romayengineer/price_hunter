@@ -1554,7 +1554,6 @@ dependencies = [
  "pocketbase-sdk",
  "price_hunter_app",
  "price_hunter_browser",
- "price_hunter_capture",
  "price_hunter_cli",
  "price_hunter_detect",
  "price_hunter_domain",

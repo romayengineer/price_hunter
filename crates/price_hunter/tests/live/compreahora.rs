@@ -5,8 +5,8 @@ use std::time::Duration;
 use thirtyfour::prelude::*;
 use tokio::time::Instant;
 
-use price_hunter::browser;
-use price_hunter::detect::{self, Product};
+use price_hunter_browser as browser;
+use price_hunter_detect::detect::{self, Product};
 
 const COMPREAHORA_URL: &str = "https://www.compreahora.com.ar/categoria/perfumeria";
 

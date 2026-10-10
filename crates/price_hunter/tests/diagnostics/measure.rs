@@ -4,7 +4,7 @@ fn measure_containers() {
         return;
     };
     let html = std::fs::read_to_string(&path).expect("fixture missing");
-    for candidate in price_hunter::detect::diagnose_containers(&html) {
+    for candidate in price_hunter_detect::detect::diagnose_containers(&html) {
         println!(
             "{} p={} d={} density={:.4} classes={:?} id={:?}",
             if candidate.selected {

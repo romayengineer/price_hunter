@@ -6,9 +6,9 @@ use std::time::Duration;
 
 use thirtyfour::prelude::*;
 
-use price_hunter::autoscrape;
+use price_hunter_scraper as autoscrape;
 use price_hunter_domain::scrape::AutoScrapeOptions;
-use price_hunter::browser;
+use price_hunter_browser as browser;
 
 const PARFUMERIE_URL: &str = "https://www.parfumerie.com.ar/fragancias";
 const MIN_PRODUCTS: usize = 10;

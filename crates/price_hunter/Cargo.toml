@@ -8,25 +8,25 @@ name = "pricehunter"
 path = "src/main.rs"
 
 [dependencies]
-price_hunter_detect = { path = "../price_hunter_detect" }
-price_hunter_domain = { path = "../price_hunter_domain" }
-price_hunter_browser = { path = "../price_hunter_browser" }
-price_hunter_capture = { path = "../price_hunter_capture" }
-price_hunter_cli = { path = "../price_hunter_cli" }
-price_hunter_scraper = { path = "../price_hunter_scraper" }
-price_hunter_store = { path = "../price_hunter_store" }
 price_hunter_app = { path = "../price_hunter_app" }
+price_hunter_cli = { path = "../price_hunter_cli" }
 anyhow = "1"
 env_logger = "0.11"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net"] }
 
 [dev-dependencies]
+price_hunter_browser = { path = "../price_hunter_browser" }
+price_hunter_detect = { path = "../price_hunter_detect" }
+price_hunter_domain = { path = "../price_hunter_domain" }
+price_hunter_scraper = { path = "../price_hunter_scraper" }
+price_hunter_store = { path = "../price_hunter_store" }
 pocketbase-sdk = { git = "https://github.com/sreedevk/pocketbase-sdk-rust", tag = "0.4.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thirtyfour = "0.37"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net"] }
 ureq = "2"
 
 [lints]

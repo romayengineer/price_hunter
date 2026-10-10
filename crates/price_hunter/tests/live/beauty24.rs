@@ -1,4 +1,4 @@
-use price_hunter::detect::detect_grid;
+use price_hunter_detect::detect::detect_grid;
 
 const BEAUTY24_URL: &str = "https://www.beauty24.com.ar/perfumes-y-fragancias/";
 

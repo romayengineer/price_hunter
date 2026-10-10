@@ -1558,6 +1558,8 @@ dependencies = [
  "env_logger",
  "log",
  "pocketbase-sdk",
+ "price_hunter_browser",
+ "price_hunter_capture",
  "price_hunter_cli",
  "price_hunter_core",
  "price_hunter_domain",
@@ -1588,6 +1590,8 @@ dependencies = [
 name = "price_hunter_browser"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "dirs",
  "thirtyfour",
  "tokio",
 ]

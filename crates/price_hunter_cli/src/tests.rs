@@ -33,6 +33,10 @@ fn import_flags_take_the_following_value() {
         parse(&args(&["-import-brands", "brands.csv"])),
         Command::ImportBrands(PathBuf::from("brands.csv"))
     );
+}
+
+#[test]
+fn export_flags_take_the_following_value() {
     assert_eq!(
         parse(&args(&["-export-matrix", "matrix.csv"])),
         Command::ExportMatrix(PathBuf::from("matrix.csv"))
@@ -48,10 +52,14 @@ fn import_flags_take_the_following_value() {
 }
 
 #[test]
-fn bare_flags_dispatch_to_their_command() {
+fn match_flags_dispatch_to_their_command() {
     assert_eq!(parse(&args(&["-match-products"])), Command::MatchProducts);
     assert_eq!(parse(&args(&["-link-matches"])), Command::LinkMatches);
     assert_eq!(parse(&args(&["-match-brands"])), Command::MatchBrands);
+}
+
+#[test]
+fn report_flags_dispatch_to_their_command() {
     assert_eq!(
         parse(&args(&["-report-missing-brands"])),
         Command::ReportMissingBrands
@@ -64,6 +72,10 @@ fn bare_flags_dispatch_to_their_command() {
         parse(&args(&["-import-unmatched"])),
         Command::ImportUnmatched
     );
+}
+
+#[test]
+fn server_and_version_flags_dispatch() {
     assert_eq!(parse(&args(&["-matrix-server"])), Command::MatrixServer);
     assert_eq!(parse(&args(&["-version"])), Command::Version);
 }

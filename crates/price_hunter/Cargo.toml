@@ -10,6 +10,8 @@ path = "src/main.rs"
 [dependencies]
 price_hunter_core = { path = "../price_hunter_core" }
 price_hunter_domain = { path = "../price_hunter_domain" }
+price_hunter_browser = { path = "../price_hunter_browser" }
+price_hunter_capture = { path = "../price_hunter_capture" }
 price_hunter_cli = { path = "../price_hunter_cli" }
 anyhow = "1"
 async-trait = "0.1"

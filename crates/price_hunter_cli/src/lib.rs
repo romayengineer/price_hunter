@@ -6,6 +6,7 @@
 mod command;
 mod help;
 mod parse;
+mod spec;
 
 #[cfg(test)]
 mod tests;
@@ -13,3 +14,4 @@ mod tests;
 pub use command::Command;
 pub use help::help_text;
 pub use parse::{parse, wants_yes};
+pub use spec::{Arity, Builder, FLAGS, FlagSpec, Group, Role};

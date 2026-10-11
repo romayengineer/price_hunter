@@ -14,7 +14,7 @@ use crate::prompt::confirm_key;
 /// Imports `brand,product_name` rows from a CSV into the `products` table and
 /// exits without opening a browser.
 pub fn import_products(path: &std::path::Path) -> anyhow::Result<()> {
-    let store = connect()?;
+    let (store, _pb) = connect()?;
     let (created, skipped) = store.import_products_csv(path)?;
     println!("Done: {created} products imported, {skipped} skipped");
     Ok(())
@@ -23,7 +23,7 @@ pub fn import_products(path: &std::path::Path) -> anyhow::Result<()> {
 /// Imports the canonical brand list (single CSV column) into the `brand`
 /// table and exits without opening a browser.
 pub fn import_brands(path: &std::path::Path) -> anyhow::Result<()> {
-    let store = connect()?;
+    let (store, _pb) = connect()?;
     let (created, skipped) = store.import_brands_csv(path)?;
     println!("Done: {created} brands imported, {skipped} skipped");
     Ok(())
@@ -34,7 +34,7 @@ pub fn import_brands(path: &std::path::Path) -> anyhow::Result<()> {
 /// confirmation. `y` inserts, anything else skips. With `yes` set every
 /// proposal is inserted without prompting. Exits without opening a browser.
 pub fn import_unmatched(yes: bool) -> anyhow::Result<()> {
-    let store = connect()?;
+    let (store, _pb) = connect()?;
     let proposals = imports::propose_unmatched(&store)?;
     println!(
         "{} unmatched provider products become canonical product proposals",

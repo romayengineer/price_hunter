@@ -1574,6 +1574,7 @@ version = "0.3.4"
 dependencies = [
  "anyhow",
  "csv",
+ "dirs",
  "log",
  "price_hunter_browser",
  "price_hunter_capture",
@@ -1590,6 +1591,7 @@ dependencies = [
  "termios",
  "thirtyfour",
  "tokio",
+ "ureq",
 ]
 
 [[package]]

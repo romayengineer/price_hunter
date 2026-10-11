@@ -14,7 +14,7 @@ use crate::infra::connect;
 /// Opens a real, user-controlled browser and polls it for captures in the
 /// background, persisting each new grid to a JSON file and to PocketBase.
 pub async fn browse(url: Option<String>) -> anyhow::Result<()> {
-    let store = connect()?;
+    let (store, _pb) = connect()?;
     println!("Persisting captures to PocketBase via its API");
     let _instance = InstanceGuard::acquire().context("cannot take single-instance lock")?;
     let driver = browser::launch().await?;

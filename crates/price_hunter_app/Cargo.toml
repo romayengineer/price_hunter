@@ -18,10 +18,12 @@ price_hunter_store = { path = "../price_hunter_store" }
 price_hunter_matching = { path = "../price_hunter_matching" }
 anyhow = "1"
 csv = "1"
+dirs = "6"
 log = "0.4"
 termios = "0.3"
 thirtyfour = "0.37"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net"] }
+ureq = "2"
 
 [lints]
 workspace = true

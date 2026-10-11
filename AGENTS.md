@@ -148,9 +148,15 @@ Public API (per owning crate): `price_hunter_browser::{launch, profile_dir}`,
 `price_hunter_model::{Price, Product, Container, Detection, ContainerCandidate}`.
 `Store` is a sync client (`Store::connect()` then `save(url,
 captured_at, capture_path, &Detection)`) that talks to PocketBase over its Record
-API. The connection is **required**: `main` fails fast (`exit 1`, before opening
-Chrome) if PocketBase is unreachable or no password is configured — there is no
-JSON-only fallback.
+API. The connection is **required**: if PocketBase is down, `infra::connect()`
+auto-starts `pocketbase serve` in the background (same `--dir` /
+`--migrationsDir` as `run_pocketbase.sh`, stdio to
+`~/.local/share/price_hunter/pb_data/pb.log`) and kills it on exit — but only
+when this run started it; a pre-existing server is left alone (ownership is
+tracked in `~/.config/price_hunter/pb.pid`, stale orphans are reaped). `main`
+still fails fast (`exit 1`, before opening Chrome) when the `pocketbase`
+binary is missing or no password is configured — there is no JSON-only
+fallback. Set `PRICE_HUNTER_NO_AUTO_PB=1` to disable auto-start.
 
 ## Configuration (`price_hunter_config`)
 Runtime settings live in a TOML file in the XDG config dir:
@@ -190,14 +196,17 @@ password = "change-me"          # required; first run writes a commented templat
 
 ## Run
 - `bash pocketbase/scripts/run_pocketbase.sh` starts the PocketBase server
-  (data dir outside the repo, repo-relative migrations dir).
+  (data dir outside the repo, repo-relative migrations dir). Normally unneeded:
+  any price_hunter command auto-starts the server in the background when it is
+  down (see above); the script remains as a manual escape hatch.
 - Any command can be made non-interactive by adding `-yes` (or `-y`): it
   auto-accepts confirmation prompts instead of reading stdin. Currently only
   `-delete-unbranded` prompts, so e.g. `cargo run -p price_hunter -- -delete-unbranded -yes`
   deletes every page without asking. The flag is a modifier — it never selects
   a command by itself.
 - `cargo run -p price_hunter` opens Chrome and keeps it open until the window is closed or Ctrl+C.
-  It connects to PocketBase **first** and exits with an error if it can't. Run
+  It connects to PocketBase **first** (auto-starting the server in the background
+  if it is down) and exits with an error if it can't. Run
   `bash pocketbase/scripts/setup_pocketbase.sh` once (writes
   `~/.config/price_hunter/config.toml`), or edit that file / export
   `POCKETBASE_SUPERUSER_PASSWORD` manually.

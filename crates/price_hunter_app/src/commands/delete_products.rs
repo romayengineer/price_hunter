@@ -19,7 +19,7 @@ use crate::infra::connect;
 /// provider_product_matches are cascade-deleted before the product row
 /// itself is deleted. Prompts per 50-row page unless `yes` is set.
 pub fn delete_products(path: Option<PathBuf>, yes: bool) -> anyhow::Result<()> {
-    let store = connect()?;
+    let (store, _pb) = connect()?;
     let stale = stale_products(&store, path.as_ref())?;
     if stale.is_empty() {
         println!("Nothing to delete");

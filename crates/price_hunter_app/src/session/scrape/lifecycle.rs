@@ -21,7 +21,7 @@ pub async fn auto_scrape(options: &AutoScrapeOptions) -> anyhow::Result<()> {
     if options.url.is_empty() {
         anyhow::bail!("-auto-scrape requires a URL argument");
     }
-    let store = connect()?;
+    let (store, _pb) = connect()?;
     let _instance = InstanceGuard::acquire().context("cannot take single-instance lock")?;
     let driver = browser::launch_with(options.headless).await?;
     let result = drive_scrape(&driver, options, &store).await;

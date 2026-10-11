@@ -14,7 +14,7 @@ use crate::infra::connect;
 /// the page and continues; anything else aborts). With `yes` set the rows are
 /// deleted without any prompt. Exits without opening a browser.
 pub fn delete_unbranded(yes: bool) -> anyhow::Result<()> {
-    let store = connect()?;
+    let (store, _pb) = connect()?;
     let rows = price_hunter_usecases::usecases::brands::unbranded_products(&store)?;
     println!(
         "{} provider products have no brand in their name",
